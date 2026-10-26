@@ -1,12 +1,5 @@
 # Fiche de conception : Bomberman (C + MLV):
 
-Projet Programmation Impérative II, L2 Informatique.
-Ce document suit l'ordre de l'énoncé (section 5). Tout ce qui est marqué **[choix d'équipe]** est une décision qu'on peut changer à trois, le reste vient directement de l'énoncé.
-
-Rendu : dimanche 13 décembre, 23h59, sur Moodle. Soutenance : lundi 14 décembre, présence de tout le groupe obligatoire.
-
----
-
 ## 1. Plateau de jeu
 
 - Grille 2D de cases : `Case plateau[LIGNES][COLONNES]`.
