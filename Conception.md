@@ -2,20 +2,20 @@
 
 ## 1. Plateau de jeu
 
-- Grille 2D de cases : `Case plateau[LIGNES][COLONNES]`.
-- **[choix d'équipe]** 15 colonnes x 13 lignes. Dimensions impaires, ce qui permet le motif classique de piliers (un pilier toutes les deux cases à l'intérieur).
+- Grille 2D de cases : Matrice 2D.
+- Dimensions impaires (un pilier toutes les deux cases à l'intérieur).
 - Types de cases :
   - `LIBRE` : le joueur et les explosions passent.
-  - `MUR_SOLIDE` (indestructible) : bloque le joueur **et** les explosions. Toute la bordure + les piliers.
-  - `MUR_DESTRUCTIBLE` : bloque le joueur, est détruit par une explosion qui s'arrête dessus (la case devient `LIBRE`).
-- Position initiale du joueur : coin haut gauche, avec la case de départ et ses deux voisines toujours libres (sinon il ne peut pas poser de bombe sans se piéger).
+  - `MUR_SOLIDE` : bloque le joueur + explosions (Toute la bordure + les piliers).
+  - `MUR_DESTRUCTIBLE` : bloque le joueur, est détruit par une explosion (la case devient `LIBRE`).
+- Position initiale du joueur : **[choix d'equipe]**
 - **[choix d'équipe]** Les bombes ne sont pas un type de case. Une bombe a un timer, une portée, une position : on la range dans une liste à part et on teste "y a-t-il une bombe ici ?" en plus du type de case. L'énoncé autorise les deux, on devra le justifier à l'oral.
 
 ## 2. Déplacements et actions du joueur
 
 - Touches directionnelles **et** ZQSD, au choix du joueur, en même temps.
-- Barre espace : poser une bombe.
-- Touche Échap (ou P) : pause.
+- espace : poser une bombe.
+- Touche Échap ou P : pause.
 - **[choix d'équipe]** Déplacement case par case, avec un délai minimal entre deux pas (mesuré avec l'horloge, pas avec un compteur d'images). Beaucoup plus simple à rendre correct pour les collisions que du déplacement au pixel.
 - Appuis prolongés : on garde un tableau d'états des touches (appuyée / relâchée) mis à jour par les événements `pressed` / `released`. À chaque image, si une direction est maintenue et que le délai est écoulé, le joueur avance d'une case. On n'attend pas un événement par pas.
 - Le joueur ne traverse ni les murs solides, ni les murs destructibles.
