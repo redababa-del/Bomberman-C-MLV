@@ -15,39 +15,37 @@
 - Touches directionnelles **et** ZQSD, au choix du joueur, en même temps.
 - espace : poser une bombe.
 - Touche Échap ou P : pause.
-- **[choix d'équipe]** Déplacement case par case, avec un délai minimal entre deux pas (mesuré avec l'horloge, pas avec un compteur d'images). Beaucoup plus simple à rendre correct pour les collisions que du déplacement au pixel.
+- Le joueur avance d’une case à la fois, avec une petite pause entre deux pas mesurée en temps réel (horloge système), pas en nombre d’images.
 - Appuis prolongés : on garde un tableau d'états des touches (appuyée / relâchée) mis à jour par les événements `pressed` / `released`. À chaque image, si une direction est maintenue et que le délai est écoulé, le joueur avance d'une case. On n'attend pas un événement par pas.
 - Le joueur ne traverse ni les murs solides, ni les murs destructibles.
-- **[choix d'équipe]** Le joueur ne peut pas entrer dans une case contenant une bombe (sauf celle sur laquelle il vient de la poser, tant qu'il n'en est pas sorti).
+- Le joueur ne peut pas entrer dans une case contenant une bombe.
 
 ## 3. Bombes et explosions
 
 Bombe :
 - Position (ligne, colonne), instant de pose (`clock_gettime`), délai avant explosion, portée.
-- **[choix d'équipe]** Délai : 2 s. Portée de départ : 2 cases. Une seule bombe à la fois au départ.
+- Au départ, une bombe explose 2 secondes après sa pose, avec une portée de 2 cases dans chaque direction, et le joueur ne peut en avoir qu’une seule à la fois.
 - Impossible de poser une bombe sur un mur ou sur une case qui contient déjà une bombe.
 - Le délai se mesure en temps réel : une bombe à 2 s explose à environ 2 s, quel que soit le nombre d'images par seconde.
 
 Explosion :
 - Case centrale + propagation dans les 4 directions (haut, bas, gauche, droite), case par case, jusqu'à la portée maximale.
 - S'arrête sur : un mur solide (bloque, rien n'est détruit), un mur destructible (détruit, puis bloque), le bord du plateau.
-- Reste visible **[choix d'équipe]** 0,5 s (instant de début + durée, toujours via l'horloge).
+- Reste visible 0,5 s (instant de début + durée, toujours via l'horloge).
 - Si une case en explosion contient le joueur, il perd.
-
-Réaction en chaîne (une explosion qui déclenche une bombe voisine) : pas demandée par l'énoncé. **[choix d'équipe]** à décider, à ne faire qu'en dernier.
 
 ## 4. Collisions
 
 À chaque image, après la mise à jour :
-- Quand un mur destructible est détruit, la case passe à `LIBRE` tout de suite, donc le joueur peut y marcher dès l'image suivante.
-- Joueur dans une case d'explosion active : défaite.
+- Quand un mur destructible est détruit, la case passe à `LIBRE` tout de suite.
+- Joueur dans une case d'explosion active = défaite.
 - Joueur sur une case de bonus : bonus ramassé (voir section 11).
 
 ## 5. Victoire et défaite
 
-- Défaite : le joueur est touché par une explosion. Pas de système de vies dans la version de base.
-- Victoire : plus aucun mur destructible sur le plateau (version minimale).
-- Écran de fin clair ("Gagné" / "Perdu") avec deux choix : niveau suivant (seulement si gagné) ou menu principal.
+- Défaite : le joueur est touché par une explosion.
+- Victoire : plus aucun mur destructible sur le plateau.
+- Écran de fin clair ("Gagné" / "Perdu") avec deux choix : niveau suivant (si gagné) ou menu principal.
 
 ## 6. Niveaux et génération aléatoire
 
@@ -70,7 +68,7 @@ Menu de pause (touche pause) :
 
 Pendant la pause, le temps ne doit pas "couler" pour les bombes : on décale les instants de pose et d'explosion de la durée de la pause, ou on stocke le temps restant plutôt que l'instant absolu.
 
-Sauvegarde **[choix d'équipe]** : un fichier texte par slot (`saves/slot1.txt` à `slot4.txt`). Texte plutôt que binaire : lisible pour déboguer, et le README doit en décrire la structure.
+Sauvegarde : un fichier texte par slot (`saves/slot1.txt` à `slot4.txt`). Texte plutôt que binaire : lisible pour déboguer, et le README doit en décrire la structure.
 
 ```
 niveau score temps_ecoule_ms
@@ -89,7 +87,7 @@ Chargement robuste : slot vide, fichier absent, fichier tronqué ou valeurs absu
 
 - Top 10 conservé dans `scores.txt` (une ligne : nom score).
 - Affiché depuis "Meilleurs scores" du menu principal.
-- Formule **[choix d'équipe]**, à expliquer dans le README :
+- Formule, à expliquer dans le README :
 
 ```
 score = 100 x niveaux terminés
