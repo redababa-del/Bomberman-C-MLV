@@ -9,8 +9,7 @@
   - `MUR_SOLIDE` : bloque le joueur + explosions (Toute la bordure + les piliers).
   - `MUR_DESTRUCTIBLE` : bloque le joueur, est détruit par une explosion (la case devient `LIBRE`).
 - Position initiale du joueur : **[choix d'equipe]**
-- **[choix d'équipe]** Les bombes ne sont pas un type de case. Une bombe a un timer, une portée, une position : on la range dans une liste à part et on teste "y a-t-il une bombe ici ?" en plus du type de case. L'énoncé autorise les deux, on devra le justifier à l'oral.
-
+- Chaque bombe est une struct (position, instant de pose, portée), rangée dans un tableau de bombes à part du plateau.
 ## 2. Déplacements et actions du joueur
 
 - Touches directionnelles **et** ZQSD, au choix du joueur, en même temps.
