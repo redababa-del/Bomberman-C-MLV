@@ -165,12 +165,10 @@ Idées de la série qu'on écarte pour la version de base : mine, bombe téléco
 - README : compilation, exécution, slots de sauvegarde, structure des fichiers de sauvegarde, formule du score.
 - Chacun doit pouvoir expliquer et modifier tout le code à la soutenance, y compris les modules des autres.
 
-## 13. Répartition (à compléter à trois)
+## 13. Répartition (à compléter à trois ASAP)
 
 | Personne | Modules |
 |---|---|
 | A | plateau, niveau, génération, viabilité |
 | B | main (boucle), joueur, bombe, explosion, temps, bonus |
 | C | affichage, menu, sauvegarde, score |
-
-Dates à ne pas rater : communication du groupe sur Moodle avant le **2 novembre**.
