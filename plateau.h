@@ -1,4 +1,3 @@
-#ifndef PLATEAU_H
 #define PLATEAU_H
 
 /**
@@ -34,5 +33,3 @@ void     plateau_set(Plateau *p, int l, int c, TypeCase t);
 void     plateau_poser_bordure_et_piliers(Plateau *p);
 int      plateau_compter_destructibles(const Plateau *p);
 void     plateau_afficher_ascii(const Plateau *p);
-
-#endif
