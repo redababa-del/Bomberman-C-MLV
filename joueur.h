@@ -1,6 +1,7 @@
 #ifndef JOUEUR_H
 #define JOUEUR_H
 
+#include <MLV/MLV_ALL.h>
 #include "types.h"
 #include "plateau.h"
 
