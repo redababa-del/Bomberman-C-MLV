@@ -126,6 +126,7 @@ Quatre options exactement :
 | `menu.c/h` | Menu principal, menu de pause, écran de fin |
 | `sauvegarde.c/h` | Lecture / écriture des slots |
 | `score.c/h` | Calcul du score, top 10 |
+| `types.h` | Types des composantes du jeu |
 
 Règles : fonctions courtes avec un seul rôle, commentaires sur chaque fonction.
 
@@ -165,10 +166,10 @@ Idées de la série qu'on écarte pour la version de base : mine, bombe téléco
 - README : compilation, exécution, slots de sauvegarde, structure des fichiers de sauvegarde, formule du score.
 - Chacun doit pouvoir expliquer et modifier tout le code à la soutenance, y compris les modules des autres.
 
-## 13. Répartition (à compléter à trois ASAP)
+## 13. Répartition
 
 | Personne | Modules |
 |---|---|
 | A | plateau, niveau, génération, viabilité |
-| B | main (boucle), joueur, bombe, explosion, temps, bonus |
+| B | main (boucle), joueur, bombe, explosion, temps, bonus, types |
 | C | affichage, menu, sauvegarde, score |
