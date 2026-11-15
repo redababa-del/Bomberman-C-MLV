@@ -1,5 +1,7 @@
 #ifndef TYPES_H
-#define TYPES_H /* fichier de tt les types*/
+#define TYPES_H
+/* le fichier contient tt les types et macros */
+
 
 /* les Bombes */
 #define DELAI_BOMBE_MS        2000
