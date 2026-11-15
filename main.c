@@ -49,8 +49,10 @@ int main(void) {
     // C'est cette fonction qui ouvre la vraie fenêtre !
     afficher_plateau_mlv(&p);
 
+    MLV_wait_window_closed();
+
+
     plateau_liberer(&p);
 
-    MLV_wait_window_closed();
     return 0;
 }
