@@ -3,36 +3,43 @@
 
 /**
  * @file plateau.h
- * @brief Structure du plateau de jeu (grille 2D) et accès sécurisé aux cases.
+ * @brief Plateau de jeu : grille de taille maximale fixee par #define,
+ *        avec les dimensions effectives dans la structure.
  */
 
-/** Les trois types de cases possibles. */
-typedef enum {
-    LIBRE,             /**< Le joueur et les explosions passent. */
-    MUR_SOLIDE,        /**< Bloque tout (bordure + piliers). */
-    MUR_DESTRUCTIBLE   /**< Bloque, mais disparaît sous une explosion. */
-} TypeCase;
+/* Tailles maximales (dimensions effectives <= a ces valeurs) */
+#define LIGNES_MAX   21
+#define COLONNES_MAX 31
 
-/** Une position sur la grille. */
+/* Les trois types de cases */
+#define LIBRE            0   /* le joueur et les explosions passent */
+#define MUR_SOLIDE       1   /* bloque tout (bordure + piliers) */
+#define MUR_DESTRUCTIBLE 2   /* bloque, mais disparait sous une explosion */
+
+typedef int TypeCase;
+
+/* Un tableau a 2 dimensions de taille maximale */
+typedef int Grille[LIGNES_MAX][COLONNES_MAX];
+
+/* Une position sur la grille */
 typedef struct {
     int ligne;
     int colonne;
 } Position;
 
-/** Le plateau : une grille stockée dans un seul tableau 1D. */
+/* Le plateau : la grille + le nombre de lignes et de colonnes utilisees */
 typedef struct {
     int lignes;
     int colonnes;
-    TypeCase *cases;   /**< taille = lignes * colonnes, indice = l * colonnes + c */
+    Grille cases;
 } Plateau;
 
-int      plateau_creer(Plateau *p, int lignes, int colonnes);
-void     plateau_liberer(Plateau *p);
-int      plateau_dans_limites(const Plateau *p, int l, int c);
-TypeCase plateau_get(const Plateau *p, int l, int c);
+int      plateau_init(Plateau *p, int lignes, int colonnes);
+int      plateau_dans_limites(Plateau *p, int l, int c);
+TypeCase plateau_get(Plateau *p, int l, int c);
 void     plateau_set(Plateau *p, int l, int c, TypeCase t);
 void     plateau_poser_bordure_et_piliers(Plateau *p);
-int      plateau_compter_destructibles(const Plateau *p);
-void     plateau_afficher_ascii(const Plateau *p);
+int      plateau_compter_destructibles(Plateau *p);
+void     plateau_afficher_ascii(Plateau *p);
 
 #endif
