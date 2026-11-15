@@ -51,11 +51,9 @@ int main(void) {
     afficher_plateau_mlv(&p);
 
     // Attendre la fermeture de la fenêtre
-    MLV_execute_at_exit((void (*)(void *))plateau_liberer, &p);
-
     MLV_wait_seconds(3600);
-
     MLV_free_window();
+    plateau_liberer(&p);
 
     return 0;
 }
