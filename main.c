@@ -62,7 +62,6 @@ int main(void) {
     afficher_plateau_mlv(&p);
 
     /* Fermeture par la croix : appelle quitter() avec le plateau */
-    MLV_execute_at_exit(quitter, &p);
 
     /* Attendre la fermeture de la fenêtre */
     MLV_wait_seconds(3600);
