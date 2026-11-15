@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #include <stdlib.h>
 #include "bonus.h"
 
@@ -74,4 +75,22 @@ void bonus_appliquer(TypeBonus type, int *bombes_max, int *portee_max,
             *delai_pas_ms = DELAI_PAS_MIN;
         }
     }
+=======
+#include <stdlib.h>  /* pour rand */
+
+#include "bonus.h"
+
+
+void bonus_init(Bonus bonus[]){
+}
+
+void bonus_tirer(Bonus bonus[], int ligne, int colonne){
+}
+
+TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne){
+    return BONUS_AUCUN;
+}
+
+int bonus_ramasser(Entites *e){
+>>>>>>> e25c69e70db39de1a4684db8c8036af306534f3d
 }
