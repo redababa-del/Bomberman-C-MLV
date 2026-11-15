@@ -8,7 +8,7 @@ static void dessiner_bouton (int x, int y, int largeur, int hauteur,
     int pos_x;
     int pos_y;
 
-    /* 1. Dessiner le fond noir et le contour blanc */
+    /* 1. Dessiner le fond bleu nuit semi-transparent et le contour dore */
     MLV_draw_filled_rectangle(x, y, largeur, hauteur, MLV_rgba(20, 35, 65, 220));
     MLV_draw_rectangle(x, y, largeur, hauteur, MLV_COLOR_GOLD);
 
@@ -19,7 +19,7 @@ static void dessiner_bouton (int x, int y, int largeur, int hauteur,
     pos_x = x + (largeur - largeur_txt) / 2;
     pos_y = y + (hauteur - hauteur_txt) / 2;
 
-    /* 4. Ecrire le texte centre */
+    /* 4. Ecrire le texte centre en dore*/
     MLV_draw_text(pos_x, pos_y, texte, MLV_COLOR_GOLD);
 
 }
@@ -27,7 +27,7 @@ static void dessiner_bouton (int x, int y, int largeur, int hauteur,
 static int clic_dans_bouton(int clic_x, int clic_y, int x, int y, int largeur, 
     int hauteur){
     int res;
-
+    /* Verification que le point (clic_x, clic_y) est dans les bornes du rectangle */
     if (clic_x >= x && clic_x <= x + largeur 
         && clic_y >= y && clic_y <= y + hauteur){
         res = 1;
@@ -49,7 +49,8 @@ int menu_principal(int largeur, int hauteur){
     /*Pour avoir la meme marge a gauche et a droite, on divise ce vide par deux*/
     bouton_x = (largeur - 200) / 2; 
 
-
+    /* Hauteur totale = 4 boutons (200 px) + 3 espaces (60 px) = 260 px */
+    /* Chaque bouton suivant est decale de 70 px (50 px de bouton + 20 px d'espace) */
     y1 = (hauteur - 260) / 2;
     y2 = y1 + 70;
     y3 = y2 + 70;
