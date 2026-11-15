@@ -7,7 +7,7 @@
 /* temps courant en ms */
 void temps_maintenant_ms();
 
-/* ms ecoulees depuis instant debut */
+/* duree(ms) ecoulees depuis instant debut */
 long temps_ecoule_ms(long debut);
 
 /* attend 'ms' ms et fait rien si ms est negatif */
