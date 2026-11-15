@@ -50,5 +50,7 @@ int main(void) {
     afficher_plateau_mlv(&p);
 
     plateau_liberer(&p);
+
+    MLV_wait_window_closed();
     return 0;
 }
