@@ -1,5 +1,6 @@
 #ifndef EXPLOSION_H
 #define EXPLOSION_H
+/* le fichier contient les fonctions des explosions */
 
 #include "types.h"
 #include "plateau.h"
