@@ -2,7 +2,7 @@
 
 ## 1. Plateau de jeu
 
-- Grille 2D de cases : Matrice 2D ( 13 * 11)
+- Grille 2D de cases : Matrice 2D ( 13 × 11 )
 - Dimensions impaires (un pilier toutes les deux cases à l'intérieur).
 - Types de cases :
   - `LIBRE` : le joueur et les explosions passent.
