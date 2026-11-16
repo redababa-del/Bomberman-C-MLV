@@ -9,47 +9,36 @@
 #include "bonus.h"
 #include "score.h"
 
-static void dessiner_case(const Plateau *p, int l, int c) {
+/* Dessine une case selon son type (mur solide, destructible ou sol) */
+static void dessiner_case(const Plateau *p, int l, int c,
+                          MLV_Image *img_solide, MLV_Image *img_dest, MLV_Image *img_sol) {
     int x;
     int y;
     int type;
-    MLV_Image *img;
 
-    /* Passage des indices (ligne, colonne) aux coordonnees en pixels */
+    /* Conversion des indices (ligne, colonne) en pixels */
     x = c * TAILLE_CASE;
     y = l * TAILLE_CASE;
     type = plateau_get(p, l, c);
-    img = NULL;
 
     if (type == MUR_SOLIDE) {
-        /* Charge le sprite ou dessine un rectangle gris de secours */
-        img = MLV_load_image("assets/BLOC_INDESTRUCTIBLE.png.png");
-        if (img != NULL) {
-            MLV_resize_image(img, TAILLE_CASE, TAILLE_CASE);
-            MLV_draw_image(img, x, y);
-            MLV_free_image(img);
+        if (img_solide != NULL) {
+            MLV_draw_image(img_solide, x, y);
         } else {
+            /* Secours si l'image n'est pas chargee */
             MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(65, 70, 80, 255));
             MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_COLOR_BLACK);
         }
     } else if (type == MUR_DESTRUCTIBLE) {
-        /* Charge le sprite destructible ou dessine un bloc marron */
-        img = MLV_load_image("assets/BLOC_DESTRUCTIBLE.png");
-        if (img != NULL) {
-            MLV_resize_image(img, TAILLE_CASE, TAILLE_CASE);
-            MLV_draw_image(img, x, y);
-            MLV_free_image(img);
+        if (img_dest != NULL) {
+            MLV_draw_image(img_dest, x, y);
         } else {
             MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(145, 95, 45, 255));
             MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(90, 55, 20, 255));
         }
     } else {
-        /* Case vide : sprite d'herbe ou rectangle vert */
-        img = MLV_load_image("assets/BLOC_VERT.png.png");
-        if (img != NULL) {
-            MLV_resize_image(img, TAILLE_CASE, TAILLE_CASE);
-            MLV_draw_image(img, x, y);
-            MLV_free_image(img);
+        if (img_sol != NULL) {
+            MLV_draw_image(img_sol, x, y);
         } else {
             MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(45, 110, 55, 255));
             MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(35, 90, 45, 255));
@@ -58,36 +47,29 @@ static void dessiner_case(const Plateau *p, int l, int c) {
 }
 
 /* Dessine un bonus centre en (cx, cy) */
-static void dessiner_bonus(TypeBonus tb, int cx, int cy) {
+static void dessiner_bonus(TypeBonus tb, int cx, int cy,
+                           MLV_Image *img_b, MLV_Image *img_p, MLV_Image *img_f) {
     int rayon;
-    int taille;
-    MLV_Image *img;
 
     rayon = TAILLE_CASE / 4;
-    taille = rayon * 2;
-    img = NULL;
 
-    /* Choix du sprite selon le bonus */
     if (tb == BONUS_BOMBE) {
-        img = MLV_load_image("assets/BONUS_BOMBE.png.png");
-    } else if (tb == BONUS_PATINS) {
-        img = MLV_load_image("assets/BONUS_PATTINS.png");
-    } else {
-        img = MLV_load_image("assets/BONUS_FLAMME.png.png");
-    }
-
-    if (img != NULL) {
-        MLV_resize_image(img, taille, taille);
-        MLV_draw_image(img, cx - rayon, cy - rayon);
-        MLV_free_image(img);
-    } else {
-        /* Secours simple : couleur et lettre selon le bonus */
-        if (tb == BONUS_BOMBE) {
+        if (img_b != NULL) {
+            MLV_draw_image(img_b, cx - rayon, cy - rayon);
+        } else {
             MLV_draw_filled_circle(cx, cy, rayon, MLV_COLOR_BLUE);
             MLV_draw_text(cx - 4, cy - 6, "B", MLV_COLOR_BLACK);
-        } else if (tb == BONUS_PATINS) {
+        }
+    } else if (tb == BONUS_PATINS) {
+        if (img_p != NULL) {
+            MLV_draw_image(img_p, cx - rayon, cy - rayon);
+        } else {
             MLV_draw_filled_circle(cx, cy, rayon, MLV_COLOR_YELLOW);
             MLV_draw_text(cx - 4, cy - 6, "P", MLV_COLOR_BLACK);
+        }
+    } else {
+        if (img_f != NULL) {
+            MLV_draw_image(img_f, cx - rayon, cy - rayon);
         } else {
             MLV_draw_filled_circle(cx, cy, rayon, MLV_COLOR_RED);
             MLV_draw_text(cx - 4, cy - 6, "F", MLV_COLOR_BLACK);
@@ -96,55 +78,40 @@ static void dessiner_bonus(TypeBonus tb, int cx, int cy) {
 }
 
 /* Dessine une bombe centree en (cx, cy) */
-static void dessiner_bombe(int cx, int cy) {
+static void dessiner_bombe(MLV_Image *img, int cx, int cy) {
     int taille;
-    MLV_Image *img;
 
     taille = TAILLE_CASE - 16;
-    img = MLV_load_image("assets/BOMBE.png.png");
-
     if (img != NULL) {
-        MLV_resize_image(img, taille, taille);
         MLV_draw_image(img, cx - taille / 2, cy - taille / 2);
-        MLV_free_image(img);
     } else {
         MLV_draw_filled_circle(cx, cy, TAILLE_CASE / 3, MLV_COLOR_BLACK);
     }
 }
 
 /* Dessine une explosion sur la case (x, y) */
-static void dessiner_explosion(int x, int y) {
+static void dessiner_explosion(MLV_Image *img, int x, int y) {
     int marge;
-    int taille;
-    MLV_Image *img;
 
     marge = 6;
-    taille = TAILLE_CASE - 2 * marge;
-    img = MLV_load_image("assets/FLAMME.png.png");
-
     if (img != NULL) {
-        MLV_resize_image(img, taille, taille);
         MLV_draw_image(img, x + marge, y + marge);
-        MLV_free_image(img);
     } else {
-        MLV_draw_filled_rectangle(x + marge, y + marge, taille, taille, MLV_COLOR_ORANGE);
+        MLV_draw_filled_rectangle(x + marge, y + marge,
+                                  TAILLE_CASE - 2 * marge,
+                                  TAILLE_CASE - 2 * marge,
+                                  MLV_COLOR_ORANGE);
     }
 }
 
 /* Dessine le joueur a sa position pixel (px, py) */
-static void dessiner_joueur(int px, int py) {
+static void dessiner_joueur(MLV_Image *img, int px, int py) {
     int taille;
-    MLV_Image *img;
 
     taille = TAILLE_CASE + 14;
-    img = MLV_load_image("assets/BOMBER_MAN_2.png");
-
     if (img != NULL) {
-        MLV_resize_image(img, taille, taille);
         MLV_draw_image(img, px - taille / 2, py - taille / 2);
-        MLV_free_image(img);
     } else {
-        /* Disque cyan de secours si l'image ne charge pas */
         MLV_draw_filled_circle(px, py, TAILLE_CASE / 3, MLV_COLOR_CYAN);
         MLV_draw_circle(px, py, TAILLE_CASE / 3, MLV_COLOR_WHITE);
     }
@@ -160,7 +127,6 @@ static void dessiner_nombre(int x, int y, int valeur) {
     if (valeur <= 0) {
         MLV_draw_text(x, y, "0", MLV_COLOR_WHITE);
     } else {
-        /* Recupere les chiffres a l'envers */
         i = 0;
         while (valeur > 0 && i < 15) {
             chiffres[i] = (char)('0' + (valeur % 10));
@@ -168,7 +134,6 @@ static void dessiner_nombre(int x, int y, int valeur) {
             i++;
         }
 
-        /* Remet les chiffres dans le bon ordre */
         k = 0;
         while (i > 0) {
             i--;
@@ -185,7 +150,7 @@ static void dessiner_nombre(int x, int y, int valeur) {
 static void dessiner_hud(int largeur_plateau, const Entites *e, int niveau, long temps_ms) {
     int sec;
 
-    /* Conversion simple en secondes (troncature entiere) */
+    /* Troncature simple en secondes entieres */
     sec = (int)(temps_ms / 1000L);
     if (sec < 0) {
         sec = 0;
@@ -217,9 +182,69 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
     int y;
     int cx;
     int cy;
+    int taille_b;
+    int taille_j;
     TypeBonus tb;
+    MLV_Image *img_solide;
+    MLV_Image *img_dest;
+    MLV_Image *img_sol;
+    MLV_Image *img_bombe;
+    MLV_Image *img_flamme;
+    MLV_Image *img_joueur;
+    MLV_Image *img_b_bombe;
+    MLV_Image *img_b_patins;
+    MLV_Image *img_b_flamme;
+
+    taille_b = (TAILLE_CASE / 4) * 2;
+    taille_j = TAILLE_CASE + 14;
 
     MLV_clear_window(MLV_COLOR_BLACK);
+
+    /* Chargement une fois par frame pour eviter de ralentir les PC de la fac */
+    img_solide = MLV_load_image("assets/BLOC_INDESTRUCTIBLE.png.png");
+    if (img_solide != NULL) {
+        MLV_resize_image(img_solide, TAILLE_CASE, TAILLE_CASE);
+    }
+
+    img_dest = MLV_load_image("assets/BLOC_DESTRUCTIBLE.png");
+    if (img_dest != NULL) {
+        MLV_resize_image(img_dest, TAILLE_CASE, TAILLE_CASE);
+    }
+
+    img_sol = MLV_load_image("assets/BLOC_VERT.png.png");
+    if (img_sol != NULL) {
+        MLV_resize_image(img_sol, TAILLE_CASE, TAILLE_CASE);
+    }
+
+    img_bombe = MLV_load_image("assets/BOMBE.png.png");
+    if (img_bombe != NULL) {
+        MLV_resize_image(img_bombe, TAILLE_CASE - 16, TAILLE_CASE - 16);
+    }
+
+    img_flamme = MLV_load_image("assets/FLAMME.png.png");
+    if (img_flamme != NULL) {
+        MLV_resize_image(img_flamme, TAILLE_CASE - 12, TAILLE_CASE - 12);
+    }
+
+    img_joueur = MLV_load_image("assets/BOMBER_MAN_2.png");
+    if (img_joueur != NULL) {
+        MLV_resize_image(img_joueur, taille_j, taille_j);
+    }
+
+    img_b_bombe = MLV_load_image("assets/BONUS_BOMBE.png.png");
+    if (img_b_bombe != NULL) {
+        MLV_resize_image(img_b_bombe, taille_b, taille_b);
+    }
+
+    img_b_patins = MLV_load_image("assets/BONUS_PATTINS.png");
+    if (img_b_patins != NULL) {
+        MLV_resize_image(img_b_patins, taille_b, taille_b);
+    }
+
+    img_b_flamme = MLV_load_image("assets/BONUS_FLAMME.png.png");
+    if (img_b_flamme != NULL) {
+        MLV_resize_image(img_b_flamme, taille_b, taille_b);
+    }
 
     /* Parcours case par case du plateau */
     for (l = 0; l < p->lignes; l++) {
@@ -229,32 +254,61 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
             cx = x + TAILLE_CASE / 2;
             cy = y + TAILLE_CASE / 2;
 
-            dessiner_case(p, l, c);
+            dessiner_case(p, l, c, img_solide, img_dest, img_sol);
 
             tb = bonus_a(e->bonus, l, c);
             if (tb != BONUS_AUCUN) {
-                dessiner_bonus(tb, cx, cy);
+                dessiner_bonus(tb, cx, cy, img_b_bombe, img_b_patins, img_b_flamme);
             }
 
             if (bombe_presente(e->bombes, l, c)) {
-                dessiner_bombe(cx, cy);
+                dessiner_bombe(img_bombe, cx, cy);
             }
 
             if (explosion_presente(e->explosions, l, c)) {
-                dessiner_explosion(x, y);
+                dessiner_explosion(img_flamme, x, y);
             }
         }
     }
 
     if (e->joueur.vivant) {
-        dessiner_joueur((int)e->joueur.x, (int)e->joueur.y);
+        dessiner_joueur(img_joueur, (int)e->joueur.x, (int)e->joueur.y);
+    }
+
+    /* Liberation des images de la frame */
+    if (img_solide != NULL) {
+        MLV_free_image(img_solide);
+    }
+    if (img_dest != NULL) {
+        MLV_free_image(img_dest);
+    }
+    if (img_sol != NULL) {
+        MLV_free_image(img_sol);
+    }
+    if (img_bombe != NULL) {
+        MLV_free_image(img_bombe);
+    }
+    if (img_flamme != NULL) {
+        MLV_free_image(img_flamme);
+    }
+    if (img_joueur != NULL) {
+        MLV_free_image(img_joueur);
+    }
+    if (img_b_bombe != NULL) {
+        MLV_free_image(img_b_bombe);
+    }
+    if (img_b_patins != NULL) {
+        MLV_free_image(img_b_patins);
+    }
+    if (img_b_flamme != NULL) {
+        MLV_free_image(img_b_flamme);
     }
 
     dessiner_hud(p->colonnes * TAILLE_CASE, e, niveau, temps_ms);
     MLV_actualise_window();
 }
 
-/* Lit simplement un fichier texte (nom puis valeur) et affiche les lignes */
+/* Lit simplement un fichier texte et affiche les lignes */
 static void afficher_colonne_fichier(const char *nom_fichier, int x, int est_temps) {
     FILE *f;
     char nom[32];
@@ -274,10 +328,9 @@ static void afficher_colonne_fichier(const char *nom_fichier, int x, int est_tem
             MLV_draw_text(x, y, "Aucun score enregistre.", MLV_COLOR_WHITE);
         }
     } else {
-        /* Lit au maximum 10 lignes sans tri particulier */
+        /* Lecture simple jusqu'a 10 lignes sans tri */
         while (rang <= 10 && fscanf(f, "%31s %ld", nom, &valeur) == 2) {
             dessiner_nombre(x, y, rang);
-            /* Decalage fixe : peut chevaucher si le nom est tres long */
             MLV_draw_text(x + 25, y, nom, MLV_COLOR_WHITE);
 
             if (est_temps) {
@@ -328,10 +381,10 @@ void affichage_meilleurs_scores(int largeur, int hauteur) {
     MLV_draw_rectangle(d, 150, 300, 340, MLV_COLOR_GOLD);
 
     MLV_draw_text(g + 15, 165, "TOP 10 SCORES", MLV_COLOR_GOLD);
-    afficher_colonne_fichier(FICHIER_SCORES, g + 15, 0);
+    afficher_colonne_fichier("scores.txt", g + 15, 0);
 
     MLV_draw_text(d + 15, 165, "TOP 10 MEILLEURS TEMPS", MLV_COLOR_GOLD);
-    afficher_colonne_fichier(FICHIER_TEMPS, d + 15, 1);
+    afficher_colonne_fichier("temps.txt", d + 15, 1);
 
     MLV_draw_filled_rectangle(largeur / 2 - 135, hauteur - 50, 270, 28, MLV_rgba(12, 22, 42, 220));
     MLV_draw_text(largeur / 2 - 115, hauteur - 43, "Cliquez pour revenir au menu", MLV_COLOR_GOLD);
