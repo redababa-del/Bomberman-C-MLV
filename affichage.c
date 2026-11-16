@@ -13,46 +13,91 @@ static void dessiner_case(const Plateau *p, int l, int c) {
     int x;
     int y;
     int type;
+    MLV_Image *img;
 
     x = c * TAILLE_CASE;
     y = l * TAILLE_CASE;
     type = plateau_get(p, l, c);
+    img = NULL;
 
     if (type == MUR_SOLIDE) {
-        MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(65, 70, 80, 255));
-        MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_COLOR_BLACK);
+        img = MLV_load_image("assets/BLOC_INDESTRUCTIBLE.png.png");
+        if (img != NULL) {
+            MLV_resize_image(img, TAILLE_CASE, TAILLE_CASE);
+            MLV_draw_image(img, x, y);
+            MLV_free_image(img);
+        } else {
+            MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(65, 70, 80, 255));
+            MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_COLOR_BLACK);
+        }
     } else {
         if (type == MUR_DESTRUCTIBLE) {
-            MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(145, 95, 45, 255));
-            MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(90, 55, 20, 255));
+            img = MLV_load_image("assets/BLOC_DESTRUCTIBLE.png");
+            if (img != NULL) {
+                MLV_resize_image(img, TAILLE_CASE, TAILLE_CASE);
+                MLV_draw_image(img, x, y);
+                MLV_free_image(img);
+            } else {
+                MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(145, 95, 45, 255));
+                MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(90, 55, 20, 255));
+            }
         } else {
-            MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(45, 110, 55, 255));
-            MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(35, 90, 45, 255));
+            img = MLV_load_image("assets/BLOC_VERT.png.png");
+            if (img != NULL) {
+                MLV_resize_image(img, TAILLE_CASE, TAILLE_CASE);
+                MLV_draw_image(img, x, y);
+                MLV_free_image(img);
+            } else {
+                MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(45, 110, 55, 255));
+                MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(35, 90, 45, 255));
+            }
         }
     }
 }
 
+
 static void dessiner_bonus(TypeBonus tb, int cx, int cy) {
     int rayon;
+    int taille;
     MLV_Color couleur;
     const char *lettre;
+    MLV_Image *img;
+
+    rayon = TAILLE_CASE / 4;
+    taille = rayon * 2;
+    img = NULL;
 
     if (tb == BONUS_BOMBE) {
-        couleur = MLV_COLOR_BLUE;
-        lettre = "B";
+        img = MLV_load_image("assets/BONUS_BOMBE.png.png");
     } else {
         if (tb == BONUS_PATINS) {
-            couleur = MLV_COLOR_YELLOW;
-            lettre = "V";
+            img = MLV_load_image("assets/BONUS_PATTINS.png");
         } else {
-            couleur = MLV_COLOR_RED;
-            lettre = "P";
+            img = MLV_load_image("assets/BONUS_FLAMME.png.png");
         }
     }
 
-    rayon = TAILLE_CASE / 4;
-    MLV_draw_filled_circle(cx, cy, rayon, couleur);
-    MLV_draw_text(cx - 4, cy - 6, lettre, MLV_COLOR_BLACK);
+    if (img != NULL) {
+        MLV_resize_image(img, taille, taille);
+        MLV_draw_image(img, cx - rayon, cy - rayon);
+        MLV_free_image(img);
+    } else {
+        if (tb == BONUS_BOMBE) {
+            couleur = MLV_COLOR_BLUE;
+            lettre = "B";
+        } else {
+            if (tb == BONUS_PATINS) {
+                couleur = MLV_COLOR_YELLOW;
+                lettre = "P";
+            } else {
+                couleur = MLV_COLOR_RED;
+                lettre = "F";
+            }
+        }
+
+        MLV_draw_filled_circle(cx, cy, rayon, couleur);
+        MLV_draw_text(cx - 4, cy - 6, lettre, MLV_COLOR_BLACK);
+    }
 }
 
 static void dessiner_bombe(MLV_Image *img, int cx, int cy) {
@@ -126,12 +171,12 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
 
     MLV_clear_window(MLV_COLOR_BLACK);
 
-    img_bombe = MLV_load_image("assets/b1bcbe07190112f23ce513923dc264021.png");
+    img_bombe = MLV_load_image("assets/BOMBE.png.png");
     if (img_bombe != NULL) {
         MLV_resize_image(img_bombe, TAILLE_CASE - 16, TAILLE_CASE - 16);
     }
 
-    img_explosion = MLV_load_image("assets/explosion-massive-fumee-feu_1270823-3751.png");
+    img_explosion = MLV_load_image("assets/FLAMME.png.png");
     if (img_explosion != NULL) {
         MLV_resize_image(img_explosion, TAILLE_CASE - 12, TAILLE_CASE - 12);
     }
