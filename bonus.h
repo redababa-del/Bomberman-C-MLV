@@ -1,36 +1,20 @@
 #ifndef BONUS_H
 #define BONUS_H
 
-/**
- * @file bonus.h
- * @brief Bonus laisses au sol par les murs detruits, ramassage et effets.
- */
+#include "types.h"
 
-#define BONUS_MAX 64
+/* Met tous les bonus du tableau à l'état inactif. */
+void bonus_init(Bonus bonus[]);
 
-/* Les trois types de bonus */
-#define BONUS_BOMBE_PLUS   0   /* +1 bombe posable en meme temps */
-#define BONUS_PORTEE_PLUS  1   /* +1 de portee */
-#define BONUS_VITESSE      2   /* delai entre deux pas reduit */
+/* Tire au sort (1 chance sur PROBA_BONUS) si un bonus apparaît à la position
+   donnée, et dans ce cas crée un bonus de type aléatoire. */
+void bonus_tirer(Bonus bonus[], int ligne, int colonne);
 
-typedef int TypeBonus;
+/* Renvoie le type du bonus actif à la position donnée, ou BONUS_AUCUN. */
+TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne);
 
-typedef struct {
-    int ligne;
-    int colonne;
-    TypeBonus type;
-} Bonus;
-
-/* Les bonus presents sur le plateau : nb cases utilisees sur BONUS_MAX */
-typedef struct {
-    Bonus liste[BONUS_MAX];
-    int nb;
-} ListeBonus;
-
-void bonus_init(ListeBonus *b);
-int  bonus_tenter_apparition(ListeBonus *b, int l, int c);
-int  bonus_ramasser(ListeBonus *b, int l, int c, TypeBonus *type);
-void bonus_appliquer(TypeBonus type, int *bombes_max, int *portee_max,
-                     int *delai_pas_ms);
+/* Si le joueur est sur un bonus actif, applique son effet et le désactive.
+   Renvoie 1 si un bonus a été ramassé, 0 sinon. */
+int bonus_ramasser(Entites *e);
 
 #endif
