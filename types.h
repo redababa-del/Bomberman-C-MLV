@@ -13,7 +13,7 @@
 /* les Explosions */
 #define DUREE_EXPLOSION_MS    500
 
-/* le Déplacement du joueur */
+/* le Deplacement du joueur */
 #define DELAI_PAS_DEPART_MS   150
 #define DELAI_PAS_MIN_MS      60
 #define PAS_PATINS_MS         15
