@@ -137,26 +137,74 @@ static void dessiner_joueur(int px, int py) {
     MLV_draw_circle(px, py, rayon, MLV_COLOR_WHITE);
 }
 
-static void dessiner_hud(int largeur_plateau, const Entites *e, int niveau, long temps_ms) {
-    int total_s;
-    int min;
-    int sec;
-    char hud[160];
+/* Convertit un entier en texte et l'affiche avec MLV_draw_text a la position (x, y) */
+static void dessiner_nombre(int x, int y, int valeur) {
+    char texte[16];
+    char chiffres[16];
+    int i;
+    int k;
 
-    total_s = (int)(temps_ms / 1000L);
-    if (total_s < 0) {
-        total_s = 0;
+    /* Evite d'afficher un nombre negatif */
+    if (valeur < 0) {
+        valeur = 0;
     }
 
-    min = total_s / 60;
-    sec = total_s % 60;
+    if (valeur == 0) {
+        /* Cas particulier : zero s'affiche directement */
+        MLV_draw_text(x, y, "0", MLV_COLOR_WHITE);
+    } else {
+        /* Extrait chaque chiffre de droite a gauche (unites, dizaines, etc.) */
+        i = 0;
+        while (valeur > 0 && i < 15) {
+            chiffres[i] = '0' + (valeur % 10);
+            valeur = valeur / 10;
+            i++;
+        }
 
-    sprintf(hud, "Niveau %d | Temps %02d:%02d | Score %d | Bombes %d | Portee %d | [ECHAP] Pause",
-            niveau, min, sec, e->joueur.score, e->joueur.bombes_max, e->joueur.portee);
+        /* Recopie les chiffres dans le bon ordre dans texte */
+        k = 0;
+        while (i > 0) {
+            i--;
+            texte[k] = chiffres[i];
+            k++;
+        }
+        /* Termine la chaine de caracteres par le caractere nul */
+        texte[k] = '\0';
 
-    MLV_draw_filled_rectangle(0, 0, largeur_plateau, 26, MLV_rgba(15, 25, 45, 220));
-    MLV_draw_text(10, 6, hud, MLV_COLOR_GOLD);
+        MLV_draw_text(x, y, texte, MLV_COLOR_WHITE);
+    }
 }
+
+/* Dessine la barre d'informations en haut de l'ecran */
+static void dessiner_hud(int largeur_plateau, const Entites *e, int niveau, long temps_ms) {
+    int sec;
+
+    /* Convertit les millisecondes en secondes */
+    sec = temps_ms / 1000L;
+    if (sec < 0) {
+        sec = 0;
+    }
+
+    /* Fond sombre de la barre du haut */
+    MLV_draw_filled_rectangle(0, 0, largeur_plateau, 26, MLV_rgba(15, 25, 45, 220));
+
+    /* Labels puis valeurs alignees horizontalement */
+    MLV_draw_text(10, 6, "Niveau:", MLV_COLOR_GOLD);
+    dessiner_nombre(75, 6, niveau);
+
+    MLV_draw_text(120, 6, "Temps(s):", MLV_COLOR_GOLD);
+    dessiner_nombre(205, 6, sec);
+
+    MLV_draw_text(260, 6, "Score:", MLV_COLOR_GOLD);
+    dessiner_nombre(320, 6, e->joueur.score);
+
+    MLV_draw_text(390, 6, "Bombes:", MLV_COLOR_GOLD);
+    dessiner_nombre(460, 6, e->joueur.bombes_max);
+
+    MLV_draw_text(515, 6, "Portee:", MLV_COLOR_GOLD);
+    dessiner_nombre(580, 6, e->joueur.portee);
+}
+
 
 void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms) {
     int l;
