@@ -1,77 +1,74 @@
 #include <stdlib.h>
 #include "bonus.h"
 
-#define BOMBES_LIMITE   8
-#define PORTEE_LIMITE   10
-#define DELAI_PAS_MIN   80    /* ms : on ne descend pas en dessous */
-#define DELAI_PAS_GAIN  30    /* ms retirees par bonus de vitesse */
-
-/* Liste vide */
-void bonus_init(ListeBonus *b) {
-    b->nb = 0;
-}
-
-/**
- * @brief Appelee quand un mur destructible vient d'etre detruit en (l, c).
- *        Une chance sur 3 de creer un bonus de type aleatoire.
- * @return 1 si un bonus est apparu, 0 sinon.
- */
-int bonus_tenter_apparition(ListeBonus *b, int l, int c) {
-    int ok;
-
-    ok = 0;
-    if (b->nb < BONUS_MAX && rand() % 3 == 0) {
-        b->liste[b->nb].ligne = l;
-        b->liste[b->nb].colonne = c;
-        b->liste[b->nb].type = rand() % 3;
-        b->nb++;
-        ok = 1;
+/* Applique l'effet d'un bonus au joueur, en respectant les limites. */
+static void appliquer_bonus(Joueur *j, TypeBonus type)
+{
+    if (type == BONUS_BOMBE && j->bombes_max < BOMBES_MAX) {
+        j->bombes_max++;
+    } else if (type == BONUS_FLAMME && j->portee < PORTEE_MAX) {
+        j->portee++;
+    } else if (type == BONUS_PATINS) {
+        j->delai_pas_ms -= PAS_PATINS_MS;
+        if (j->delai_pas_ms < DELAI_PAS_MIN_MS)
+            j->delai_pas_ms = DELAI_PAS_MIN_MS;
     }
-    return ok;
 }
 
-/**
- * @brief Si un bonus est en (l, c), le retire de la liste et renvoie son type.
- *        Suppression en O(1) : on recopie le dernier element dans le trou.
- * @return 1 si un bonus a ete ramasse, 0 sinon.
- */
-int bonus_ramasser(ListeBonus *b, int l, int c, TypeBonus *type) {
+/* Met tous les bonus du tableau à l'état inactif. */
+void bonus_init(Bonus bonus[])
+{
     int i;
-    int trouve;
 
-    trouve = 0;
-    i = 0;
-    while (!trouve && i < b->nb) {
-        if (b->liste[i].ligne == l && b->liste[i].colonne == c) {
-            *type = b->liste[i].type;
-            b->liste[i] = b->liste[b->nb - 1];
-            b->nb--;
-            trouve = 1;
-        } else {
-            i++;
-        }
-    }
-    return trouve;
+    for (i = 0; i < MAX_BONUS; i++)
+        bonus[i].actif = 0;
 }
 
-/**
- * @brief Applique l'effet via des pointeurs vers les statistiques du joueur :
- *        bonus.c ne depend pas de la structure Joueur (module de B).
- */
-void bonus_appliquer(TypeBonus type, int *bombes_max, int *portee_max,
-                     int *delai_pas_ms) {
-    if (type == BONUS_BOMBE_PLUS) {
-        if (*bombes_max < BOMBES_LIMITE) {
-            (*bombes_max)++;
-        }
-    } else if (type == BONUS_PORTEE_PLUS) {
-        if (*portee_max < PORTEE_LIMITE) {
-            (*portee_max)++;
-        }
-    } else {
-        *delai_pas_ms -= DELAI_PAS_GAIN;
-        if (*delai_pas_ms < DELAI_PAS_MIN) {
-            *delai_pas_ms = DELAI_PAS_MIN;
+/* Tire au sort si un bonus apparaît à la position donnée et le crée. */
+void bonus_tirer(Bonus bonus[], int ligne, int colonne)
+{
+    int i;
+
+    if (rand() % PROBA_BONUS != 0)
+        return;
+    for (i = 0; i < MAX_BONUS; i++) {
+        if (!bonus[i].actif) {
+            bonus[i].ligne = ligne;
+            bonus[i].colonne = colonne;
+            /* BONUS_BOMBE, BONUS_FLAMME, BONUS_PATINS se suivent dans l'enum */
+            bonus[i].type = (TypeBonus)(BONUS_BOMBE + rand() % 3);
+            bonus[i].actif = 1;
+            return;
         }
     }
+}
+
+/* Renvoie le type du bonus actif à la position donnée, ou BONUS_AUCUN. */
+TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne)
+{
+    int i;
+
+    for (i = 0; i < MAX_BONUS; i++) {
+        if (bonus[i].actif && bonus[i].ligne == ligne
+            && bonus[i].colonne == colonne)
+            return bonus[i].type;
+    }
+    return BONUS_AUCUN;
+}
+
+/* Si le joueur est sur un bonus actif, l'applique et le désactive.
+   Renvoie 1 si un bonus a été ramassé, 0 sinon. */
+int bonus_ramasser(Entites *e)
+{
+    int i;
+
+    for (i = 0; i < MAX_BONUS; i++) {
+        if (e->bonus[i].actif && e->bonus[i].ligne == e->joueur.ligne
+            && e->bonus[i].colonne == e->joueur.colonne) {
+            appliquer_bonus(&e->joueur, e->bonus[i].type);
+            e->bonus[i].actif = 0;
+            return 1;
+        }
+    }
+    return 0;
 }
