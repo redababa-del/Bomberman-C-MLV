@@ -170,12 +170,6 @@ Idées de la série qu'on écarte pour la version de base : mine, bombe téléco
 
 | Personne | Modules |
 |---|---|
-<<<<<<< HEAD
 | A | plateau, niveau, temps, bonus, score |
 | B | main (boucle), joueur, bombe, explosion |
 | C | affichage, menu, sauvegarde |
-=======
-| A | plateau, niveau, génération, viabilité |
-| B | main (boucle), joueur, bombe, explosion, temps, bonus, types |
-| C | affichage, menu, sauvegarde, score |
->>>>>>> e25c69e70db39de1a4684db8c8036af306534f3d
