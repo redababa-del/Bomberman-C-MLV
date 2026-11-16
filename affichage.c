@@ -157,30 +157,27 @@ static void dessiner_explosion(MLV_Image *img, int x, int y) {
 }
 
 /* Dessine le joueur a sa position en pixels (px, py) */
+/* Dessine le joueur avec son sprite ou un cercle de secours */
 static void dessiner_joueur(int px, int py) {
+    int rayon;
     int taille;
     MLV_Image *img;
 
-<<<<<<< HEAD
     rayon = TAILLE_CASE / 3;
-
-    /* Disque cyan avec contour blanc pour bien distinguer le joueur */
-    MLV_draw_filled_circle(px, py, rayon, MLV_COLOR_CYAN);
-    MLV_draw_circle(px, py, rayon, MLV_COLOR_WHITE);
-=======
     taille = TAILLE_CASE + 14;
-
     img = MLV_load_image("assets/BOMBER_MAN_2.png");
+
     if (img != NULL) {
         MLV_resize_image(img, taille, taille);
         MLV_draw_image(img, px - taille / 2, py - taille / 2);
         MLV_free_image(img);
     } else {
-        MLV_draw_filled_circle(px, py, TAILLE_CASE / 3, MLV_COLOR_CYAN);
-        MLV_draw_circle(px, py, TAILLE_CASE / 3, MLV_COLOR_WHITE);
+        /* Solution de secours : disque cyan avec contour blanc */
+        MLV_draw_filled_circle(px, py, rayon, MLV_COLOR_CYAN);
+        MLV_draw_circle(px, py, rayon, MLV_COLOR_WHITE);
     }
->>>>>>> d2d6d3c08ce7f2da6954aa5e3f2d7463fe333110
 }
+
 
 /* Convertit un entier en chaine de caracteres et l'affiche en (x, y) */
 static void dessiner_nombre(int x, int y, int valeur) {
