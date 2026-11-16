@@ -2,7 +2,6 @@
 #define JOUEUR_H
 /* le fichier contient les fonctions du joueur */
 
-#include <MLV/MLV_ALL.h>
 #include "types.h"
 #include "plateau.h"
 
