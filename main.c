@@ -9,7 +9,7 @@
 #include "temps.h"
 
 #define DELAI_IMAGE_MS 16 /* Pour viser environ 60 images par seconde */
-#define TAILLE_CASE 60 /* Chaque case fera 100x100 pixels */
+#define TAILLE_CASE 80 /* Chaque case fera 80x80 pixels */
 
 /* Fonction d'affichage du plateau par MLV - reservee a la Personne C par la suite */
 void afficher_plateau_mlv(Plateau *p) {
