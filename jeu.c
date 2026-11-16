@@ -57,32 +57,30 @@ static void gerer_evenements(Entites *e, Plateau *p, int largeur, int hauteur,
     long duree_pause;
 
     ev = MLV_get_event(&touche, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &etat);
-    if (ev != MLV_KEY) {
-        return;
-    }
+    if (ev == MLV_KEY) {
+        if (etat == MLV_PRESSED && touche == MLV_KEYBOARD_SPACE) {
+            bombe_poser(e, p);
+        } else if (etat == MLV_PRESSED && touche == MLV_KEYBOARD_ESCAPE) {
+            debut_pause = temps_maintenant_ms();
+            choix_p = menu_pause(largeur, hauteur);
+            touches_init(&e->touches);
 
-    if (etat == MLV_PRESSED && touche == MLV_KEYBOARD_SPACE) {
-        bombe_poser(e, p);
-    } else if (etat == MLV_PRESSED && touche == MLV_KEYBOARD_ESCAPE) {
-        debut_pause = temps_maintenant_ms();
-        choix_p = menu_pause(largeur, hauteur);
-        touches_init(&e->touches);
-
-        if (choix_p == MENU_PAUSE_SAUVEGARDER) {
-            slot = choix_slot(largeur, hauteur);
-            if (slot != MENU_ANNULER) {
-                sauvegarde_ecrire(slot, p, e, niveau, temps_actuel_ms);
+            if (choix_p == MENU_PAUSE_SAUVEGARDER) {
+                slot = choix_slot(largeur, hauteur);
+                if (slot != MENU_ANNULER) {
+                    sauvegarde_ecrire(slot, p, e, niveau, temps_actuel_ms);
+                }
+            } else if (choix_p == MENU_PAUSE_REVENIR_MENU_PRINCIPAL) {
+                *en_jeu = 0;
             }
-        } else if (choix_p == MENU_PAUSE_REVENIR_MENU_PRINCIPAL) {
-            *en_jeu = 0;
-        }
 
-        duree_pause = temps_ecoule_ms(debut_pause);
-        bombes_decaler(e->bombes, duree_pause);
-        explosions_decaler(e->explosions, duree_pause);
-        *debut_niveau += duree_pause;
-    } else {
-        touches_maj(&e->touches, touche, etat);
+            duree_pause = temps_ecoule_ms(debut_pause);
+            bombes_decaler(e->bombes, duree_pause);
+            explosions_decaler(e->explosions, duree_pause);
+            *debut_niveau += duree_pause;
+        } else {
+            touches_maj(&e->touches, touche, etat);
+        }
     }
 }
 
@@ -125,45 +123,46 @@ void jeu_lancer_partie(int largeur, int hauteur, int charger_sauvegarde) {
         temps_actuel_ms = temps_cumule_ms + temps_ecoule_ms(debut_niveau);
 
         gerer_evenements(&e, &p, largeur, hauteur, niveau, temps_actuel_ms, &debut_niveau, &en_jeu);
-        if (!en_jeu) {
-            break;
-        }
 
-        joueur_maj(&e, &p);
-        bonus_ramasser(&e);
-        bombes_maj(&e, &p);
-        explosions_maj(e.explosions);
+        if (en_jeu) {
+            joueur_maj(&e, &p);
+            bonus_ramasser(&e);
+            bombes_maj(&e, &p);
+            explosions_maj(e.explosions);
 
-        if (explosion_presente(e.explosions, e.joueur.ligne, e.joueur.colonne)) {
-            joueur_tuer(&e.joueur);
-        }
+            if (explosion_presente(e.explosions, e.joueur.ligne, e.joueur.colonne)) {
+                joueur_tuer(&e.joueur);
+            }
 
-        affichage_jeu(&p, &e, niveau, temps_actuel_ms);
+            affichage_jeu(&p, &e, niveau, temps_actuel_ms);
 
-        if (!e.joueur.vivant) {
-            enregistrer_resultats(largeur, hauteur, e.joueur.score, temps_actuel_ms, 0);
-            ecran_fin(largeur, hauteur, 0);
-            en_jeu = 0;
-        } else if (plateau_compter_destructibles(&p) == 0) {
-            score_niveau_termine(&e.joueur.score, temps_ecoule_ms(debut_niveau));
-            choix_f = ecran_fin(largeur, hauteur, 1);
-            if (choix_f == MENU_FIN_NIVEAU_SUIVANT) {
-                temps_cumule_ms += temps_ecoule_ms(debut_niveau);
-                niveau++;
-                if (niveau_charger(&p, niveau, &depart)) {
-                    initialiser_entites(&e, depart, e.joueur.score);
-                    debut_niveau = temps_maintenant_ms();
+            if (!e.joueur.vivant) {
+                enregistrer_resultats(largeur, hauteur, e.joueur.score, temps_actuel_ms, 0);
+                ecran_fin(largeur, hauteur, 0);
+                en_jeu = 0;
+            } else if (plateau_compter_destructibles(&p) == 0) {
+                score_niveau_termine(&e.joueur.score, temps_ecoule_ms(debut_niveau));
+                choix_f = ecran_fin(largeur, hauteur, 1);
+                if (choix_f == MENU_FIN_NIVEAU_SUIVANT) {
+                    temps_cumule_ms += temps_ecoule_ms(debut_niveau);
+                    niveau++;
+                    if (niveau_charger(&p, niveau, &depart)) {
+                        initialiser_entites(&e, depart, e.joueur.score);
+                        debut_niveau = temps_maintenant_ms();
+                    } else {
+                        enregistrer_resultats(largeur, hauteur, e.joueur.score, temps_cumule_ms, 1);
+                        en_jeu = 0;
+                    }
                 } else {
-                    enregistrer_resultats(largeur, hauteur, e.joueur.score, temps_cumule_ms, 1);
+                    enregistrer_resultats(largeur, hauteur, e.joueur.score, temps_actuel_ms, 1);
                     en_jeu = 0;
                 }
-            } else {
-                enregistrer_resultats(largeur, hauteur, e.joueur.score, temps_actuel_ms, 1);
-                en_jeu = 0;
+            }
+
+            if (en_jeu) {
+                reste = DUREE_IMAGE_MS - temps_ecoule_ms(debut_frame);
+                temps_attendre_ms(reste);
             }
         }
-
-        reste = DUREE_IMAGE_MS - temps_ecoule_ms(debut_frame);
-        temps_attendre_ms(reste);
     }
 }
