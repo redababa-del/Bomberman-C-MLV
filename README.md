@@ -2,6 +2,7 @@
 
 Jeu Bomberman développé en C avec MLV, projet de programmation impérative pour L2 Informatique.
 
+
 ## Compilation et Exécution
 Pour compiler le jeu, un `Makefile` est fourni. Il utilise la norme C89 (`-std=c89 -pedantic`) et lie la bibliothèque graphique MLV (`-lMLV`).
 - **Compiler :** `make`
