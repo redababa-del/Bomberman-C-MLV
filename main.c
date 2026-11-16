@@ -156,8 +156,9 @@ static void afficher_meilleurs_scores(int largeur, int hauteur) {
     char fichier_scores[] = FICHIER_SCORES;
     char fichier_temps[] = FICHIER_TEMPS;
     char ligne[80];
-    int i, cx, cy, col_gauche, col_droite;
+    int i, cx, cy, col_gauche, col_droite, larg_carte, haut_carte;
     int sec, dix;
+    MLV_Image *fond;
 
     classement_init(&cl_scores);
     classement_charger(&cl_scores, fichier_scores, 1);
@@ -165,37 +166,64 @@ static void afficher_meilleurs_scores(int largeur, int hauteur) {
     classement_init(&cl_temps);
     classement_charger(&cl_temps, fichier_temps, 0);
 
-    MLV_clear_window(MLV_rgba(20, 35, 65, 255));
+    fond = MLV_load_image("assets/image_scores.jpg");
+    if (fond != NULL) {
+        MLV_resize_image(fond, largeur, hauteur);
+        MLV_draw_image(fond, 0, 0);
+        MLV_free_image(fond);
+    } else {
+        MLV_clear_window(MLV_rgba(20, 35, 65, 255));
+    }
 
-    col_gauche = largeur / 4 - 110;
-    col_droite = (3 * largeur) / 4 - 110;
+    /* Deux cartes sombres centrees sous le titre SCORES */
+    larg_carte = largeur / 3;
+    if (larg_carte < 220) {
+        larg_carte = 220;
+    }
+    haut_carte = hauteur - 250;
+    if (haut_carte < 180) {
+        haut_carte = 180;
+    }
 
-    MLV_draw_text(col_gauche, 60, "TOP 10 SCORES", MLV_COLOR_GOLD);
+    col_gauche = largeur / 2 - larg_carte - 20;
+    col_droite = largeur / 2 + 20;
+
+    MLV_draw_filled_rectangle(col_gauche, 145, larg_carte, haut_carte, MLV_rgba(12, 22, 42, 210));
+    MLV_draw_rectangle(col_gauche, 145, larg_carte, haut_carte, MLV_COLOR_GOLD);
+
+    MLV_draw_filled_rectangle(col_droite, 145, larg_carte, haut_carte, MLV_rgba(12, 22, 42, 210));
+    MLV_draw_rectangle(col_droite, 145, larg_carte, haut_carte, MLV_COLOR_GOLD);
+
+    MLV_draw_text(col_gauche + 16, 160, "TOP 10 SCORES", MLV_COLOR_GOLD);
     if (cl_scores.nb == 0) {
-        MLV_draw_text(col_gauche, 120, "Aucun score enregistre.", MLV_COLOR_WHITE);
+        MLV_draw_text(col_gauche + 16, 195, "Aucun score enregistre.", MLV_COLOR_WHITE);
     } else {
         for (i = 0; i < cl_scores.nb; i++) {
-            sprintf(ligne, "%2d. %-14s %d pts", i + 1, cl_scores.liste[i].nom, cl_scores.liste[i].valeur);
-            MLV_draw_text(col_gauche, 110 + i * 35, ligne, MLV_COLOR_WHITE);
+            sprintf(ligne, "%2d. %-12s %d pts", i + 1, cl_scores.liste[i].nom, cl_scores.liste[i].valeur);
+            MLV_draw_text(col_gauche + 16, 195 + i * 28, ligne, MLV_COLOR_WHITE);
         }
     }
 
-    MLV_draw_text(col_droite, 60, "TOP 10 MEILLEURS TEMPS", MLV_COLOR_GOLD);
+    MLV_draw_text(col_droite + 16, 160, "TOP 10 MEILLEURS TEMPS", MLV_COLOR_GOLD);
     if (cl_temps.nb == 0) {
-        MLV_draw_text(col_droite, 120, "Aucun temps enregistre.", MLV_COLOR_WHITE);
+        MLV_draw_text(col_droite + 16, 195, "Aucun temps enregistre.", MLV_COLOR_WHITE);
     } else {
         for (i = 0; i < cl_temps.nb; i++) {
             sec = cl_temps.liste[i].valeur / 1000;
             dix = (cl_temps.liste[i].valeur % 1000) / 100;
-            sprintf(ligne, "%2d. %-14s %d.%ds", i + 1, cl_temps.liste[i].nom, sec, dix);
-            MLV_draw_text(col_droite, 110 + i * 35, ligne, MLV_COLOR_WHITE);
+            sprintf(ligne, "%2d. %-12s %d.%ds", i + 1, cl_temps.liste[i].nom, sec, dix);
+            MLV_draw_text(col_droite + 16, 195 + i * 28, ligne, MLV_COLOR_WHITE);
         }
     }
 
-    MLV_draw_text(largeur / 2 - 110, hauteur - 60, "Cliquez pour revenir au menu", MLV_COLOR_GOLD);
+    /* Petit bandeau sombre en bas pour le message de retour */
+    MLV_draw_filled_rectangle(largeur / 2 - 135, hauteur - 52, 270, 28, MLV_rgba(12, 22, 42, 220));
+    MLV_draw_text(largeur / 2 - 115, hauteur - 45, "Cliquez pour revenir au menu", MLV_COLOR_GOLD);
+
     MLV_actualise_window();
     MLV_wait_mouse(&cx, &cy);
 }
+
 
 int main(void) {
     Plateau p;

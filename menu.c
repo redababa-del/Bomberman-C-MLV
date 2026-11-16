@@ -58,7 +58,7 @@ int menu_principal(int largeur, int hauteur){
 
     /* 2. Dessin de l'ecran */
 /* Chargement et redimensionnement de l'image */
-    image = MLV_load_image("assets/image_5b780246.jpg");
+    image = MLV_load_image("assets/image.jpg");
     if (image != NULL) {
     MLV_resize_image(image, largeur, hauteur);
     MLV_draw_image(image, 0, 0);
@@ -110,7 +110,7 @@ int menu_principal(int largeur, int hauteur){
 
     /* 2. Dessin de l'ecran */
 /* Chargement et redimensionnement de l'image */
-    image = MLV_load_image("assets/image_2ce0ac4f.jpg");
+    image = MLV_load_image("assets/image_pause.jpg");
     if (image != NULL) {
     MLV_resize_image(image, largeur, hauteur);
     MLV_draw_image(image, 0, 0);
@@ -163,7 +163,7 @@ int ecran_fin(int largeur, int hauteur, int gagne){
     if (gagne != 0){
         y1 = (hauteur / 2) + 20;
         y2 = y1 + 70;
-        image = MLV_load_image("assets/image_611f760d.jpg");
+        image = MLV_load_image("assets/image_victoire.jpg");
         if (image != NULL) {
         MLV_resize_image(image, largeur, hauteur);
         MLV_draw_image(image, 0, 0);
@@ -180,7 +180,7 @@ int ecran_fin(int largeur, int hauteur, int gagne){
     }
     else {
             y1 = (hauteur - 50) / 2;
-            image = MLV_load_image("assets/image_388f1947.jpg");
+            image = MLV_load_image("assets/image_defaite.jpg");
             if (image != NULL) {
                 MLV_resize_image(image, largeur, hauteur);
                 MLV_draw_image(image, 0, 0);
@@ -234,7 +234,7 @@ int choix_slot(int largeur, int hauteur){
 
     /* 2. Dessin de l'ecran */
 /* Chargement et redimensionnement de l'image */
-    image = MLV_load_image("assets/image_cfcf4601.jpg");
+    image = MLV_load_image("assets/image_sauvegardes.jpg");
     if (image != NULL) {
     MLV_resize_image(image, largeur, hauteur);
     MLV_draw_image(image, 0, 0);
