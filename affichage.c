@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <MLV/MLV_all.h>
 
 #include "affichage.h"
@@ -8,152 +9,87 @@
 #include "bonus.h"
 #include "score.h"
 
-static void dessiner_sol_3d(const Plateau *p, int l, int c, int x, int y) {
-    MLV_Color couleur_sol;
+static void dessiner_case(const Plateau *p, int l, int c) {
+    int x;
+    int y;
+    int type;
 
-    if ((l + c) % 2 == 0) {
-        couleur_sol = MLV_rgba(52, 172, 82, 255);
+    x = c * TAILLE_CASE;
+    y = l * TAILLE_CASE;
+    type = plateau_get(p, l, c);
+
+    if (type == MUR_SOLIDE) {
+        MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(65, 70, 80, 255));
+        MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_COLOR_BLACK);
     } else {
-        couleur_sol = MLV_rgba(40, 148, 68, 255);
-    }
-
-    MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, couleur_sol);
-    MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(0, 0, 0, 25));
-
-    /* Ombre portee projetee par un mur ou une caisse juste au-dessus */
-    if (plateau_get(p, l - 1, c) != LIBRE) {
-        MLV_draw_filled_rectangle(x, y, TAILLE_CASE, 14, MLV_rgba(0, 0, 0, 75));
-        MLV_draw_filled_rectangle(x, y + 14, TAILLE_CASE, 6, MLV_rgba(0, 0, 0, 35));
-    }
-
-    /* Legere ombre portee sur la gauche */
-    if (plateau_get(p, l, c - 1) != LIBRE) {
-        MLV_draw_filled_rectangle(x, y, 8, TAILLE_CASE, MLV_rgba(0, 0, 0, 40));
+        if (type == MUR_DESTRUCTIBLE) {
+            MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(145, 95, 45, 255));
+            MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(90, 55, 20, 255));
+        } else {
+            MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(45, 110, 55, 255));
+            MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(35, 90, 45, 255));
+        }
     }
 }
 
-static void dessiner_mur_solide_3d(int x, int y) {
-    int h_face;
-    int h_haut;
-
-    h_face = TAILLE_CASE / 4;
-    h_haut = TAILLE_CASE - h_face;
-
-    /* Face superieure (toit du bloc) */
-    MLV_draw_filled_rectangle(x, y, TAILLE_CASE, h_haut, MLV_rgba(120, 130, 150, 255));
-    MLV_draw_filled_rectangle(x, y, TAILLE_CASE, 4, MLV_rgba(170, 182, 204, 255));
-    MLV_draw_filled_rectangle(x, y, 4, h_haut, MLV_rgba(155, 168, 190, 255));
-    MLV_draw_filled_rectangle(x + TAILLE_CASE - 4, y, 4, h_haut, MLV_rgba(88, 96, 114, 255));
-    MLV_draw_filled_rectangle(x, y + h_haut - 3, TAILLE_CASE, 3, MLV_rgba(82, 90, 108, 255));
-    MLV_draw_rectangle(x + 10, y + 10, TAILLE_CASE - 20, h_haut - 20, MLV_rgba(95, 104, 122, 255));
-
-    /* Face avant verticale */
-    MLV_draw_filled_rectangle(x, y + h_haut, TAILLE_CASE, h_face, MLV_rgba(55, 62, 78, 255));
-    MLV_draw_filled_rectangle(x, y + TAILLE_CASE - 4, TAILLE_CASE, 4, MLV_rgba(35, 40, 52, 255));
-
-    /* Contours nets */
-    MLV_draw_line(x, y + h_haut, x + TAILLE_CASE - 1, y + h_haut, MLV_rgba(30, 34, 44, 255));
-    MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(25, 28, 36, 255));
-}
-
-static void dessiner_mur_destructible_3d(int x, int y) {
-    int h_face;
-    int h_haut;
-
-    h_face = TAILLE_CASE / 4;
-    h_haut = TAILLE_CASE - h_face;
-
-    /* Face superieure de la caisse en bois */
-    MLV_draw_filled_rectangle(x, y, TAILLE_CASE, h_haut, MLV_rgba(225, 155, 72, 255));
-    MLV_draw_filled_rectangle(x, y, TAILLE_CASE, 4, MLV_rgba(248, 198, 125, 255));
-    MLV_draw_filled_rectangle(x, y, 4, h_haut, MLV_rgba(240, 182, 105, 255));
-
-    /* Panneau renfonce et croisillon */
-    MLV_draw_filled_rectangle(x + 10, y + 9, TAILLE_CASE - 20, h_haut - 18, MLV_rgba(195, 126, 52, 255));
-    MLV_draw_rectangle(x + 10, y + 9, TAILLE_CASE - 20, h_haut - 18, MLV_rgba(130, 76, 26, 255));
-    MLV_draw_line(x + 12, y + 11, x + TAILLE_CASE - 12, y + h_haut - 11, MLV_rgba(140, 82, 30, 255));
-    MLV_draw_line(x + 12, y + h_haut - 11, x + TAILLE_CASE - 12, y + 11, MLV_rgba(140, 82, 30, 255));
-
-    /* Face avant verticale avec planches */
-    MLV_draw_filled_rectangle(x, y + h_haut, TAILLE_CASE, h_face, MLV_rgba(150, 88, 32, 255));
-    MLV_draw_line(x + TAILLE_CASE / 3, y + h_haut, x + TAILLE_CASE / 3, y + TAILLE_CASE - 1, MLV_rgba(105, 58, 18, 255));
-    MLV_draw_line(x + (2 * TAILLE_CASE) / 3, y + h_haut, x + (2 * TAILLE_CASE) / 3, y + TAILLE_CASE - 1, MLV_rgba(105, 58, 18, 255));
-    MLV_draw_filled_rectangle(x, y + TAILLE_CASE - 4, TAILLE_CASE, 4, MLV_rgba(95, 52, 16, 255));
-
-    /* Contours */
-    MLV_draw_line(x, y + h_haut, x + TAILLE_CASE - 1, y + h_haut, MLV_rgba(95, 52, 16, 255));
-    MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(65, 35, 10, 255));
-}
-
-static void dessiner_bonus_3d(TypeBonus tb, int cx, int cy) {
+static void dessiner_bonus(TypeBonus tb, int cx, int cy) {
     int rayon;
-    MLV_Color c_haut;
-    MLV_Color c_fond;
-    MLV_Color c_texte;
+    MLV_Color couleur;
     const char *lettre;
 
-    rayon = TAILLE_CASE / 4;
-    if (tb == BONUS_FLAMME) {
-        c_haut = MLV_rgba(235, 55, 55, 255);
-        c_fond = MLV_rgba(145, 25, 25, 255);
-        c_texte = MLV_COLOR_WHITE;
-        lettre = "F";
-    } else if (tb == BONUS_PATINS) {
-        c_haut = MLV_rgba(245, 215, 45, 255);
-        c_fond = MLV_rgba(165, 135, 15, 255);
-        c_texte = MLV_COLOR_BLACK;
-        lettre = "P";
-    } else {
-        c_haut = MLV_COLOR_CYAN;
-        c_fond = MLV_rgba(0, 125, 155, 255);
-        c_texte = MLV_COLOR_BLACK;
+    if (tb == BONUS_BOMBE) {
+        couleur = MLV_COLOR_BLUE;
         lettre = "B";
+    } else {
+        if (tb == BONUS_PATINS) {
+            couleur = MLV_COLOR_YELLOW;
+            lettre = "P";
+        } else {
+            couleur = MLV_COLOR_RED;
+            lettre = "F";
+        }
     }
 
-    MLV_draw_filled_ellipse(cx, cy + 16, rayon - 2, 7, MLV_rgba(0, 0, 0, 90));
-    MLV_draw_filled_circle(cx, cy + 2, rayon, c_fond);
-    MLV_draw_filled_circle(cx, cy - 3, rayon, c_haut);
-    MLV_draw_filled_circle(cx - 6, cy - 10, 4, MLV_rgba(255, 255, 255, 140));
-    MLV_draw_circle(cx, cy - 3, rayon, MLV_COLOR_WHITE);
-    MLV_draw_text(cx - 4, cy - 9, lettre, c_texte);
+    rayon = TAILLE_CASE / 4;
+    MLV_draw_filled_circle(cx, cy, rayon, couleur);
+    MLV_draw_text(cx - 4, cy - 6, lettre, MLV_COLOR_BLACK);
 }
 
-static void dessiner_bombe_3d(int cx, int cy) {
+static void dessiner_bombe(MLV_Image *img, int cx, int cy) {
+    int taille;
+    int coin_x;
+    int coin_y;
+
+    taille = TAILLE_CASE - 16;
+    if (img != NULL) {
+        coin_x = cx - taille / 2;
+        coin_y = cy - taille / 2;
+        MLV_draw_image(img, coin_x, coin_y);
+    } else {
+        MLV_draw_filled_circle(cx, cy, TAILLE_CASE / 3, MLV_COLOR_BLACK);
+    }
+}
+
+static void dessiner_explosion(MLV_Image *img, int x, int y) {
+    int marge;
+
+    marge = 6;
+    if (img != NULL) {
+        MLV_draw_image(img, x + marge, y + marge);
+    } else {
+        MLV_draw_filled_rectangle(x + marge, y + marge,
+                                  TAILLE_CASE - 2 * marge,
+                                  TAILLE_CASE - 2 * marge,
+                                  MLV_COLOR_ORANGE);
+    }
+}
+
+static void dessiner_joueur(int px, int py) {
     int rayon;
 
     rayon = TAILLE_CASE / 3;
-
-    MLV_draw_filled_ellipse(cx, cy + 20, rayon - 2, 9, MLV_rgba(0, 0, 0, 110));
-    MLV_draw_filled_rectangle(cx - 6, cy - rayon - 4, 12, 8, MLV_rgba(130, 135, 145, 255));
-    MLV_draw_filled_circle(cx, cy - 2, rayon, MLV_rgba(28, 30, 38, 255));
-    MLV_draw_filled_circle(cx - 3, cy - 5, rayon - 5, MLV_rgba(52, 56, 68, 255));
-    MLV_draw_filled_circle(cx - 9, cy - 11, 6, MLV_rgba(175, 185, 205, 190));
-
-    MLV_draw_line(cx, cy - rayon - 4, cx + 10, cy - rayon - 12, MLV_rgba(210, 185, 130, 255));
-    MLV_draw_filled_circle(cx + 11, cy - rayon - 13, 6, MLV_COLOR_ORANGE);
-    MLV_draw_filled_circle(cx + 11, cy - rayon - 13, 3, MLV_COLOR_YELLOW);
-}
-
-static void dessiner_explosion_3d(int x, int y) {
-    MLV_draw_filled_rectangle(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4, MLV_rgba(230, 70, 20, 220));
-    MLV_draw_filled_rectangle(x + 8, y + 8, TAILLE_CASE - 16, TAILLE_CASE - 16, MLV_COLOR_ORANGE);
-    MLV_draw_filled_rectangle(x + 18, y + 18, TAILLE_CASE - 36, TAILLE_CASE - 36, MLV_COLOR_YELLOW);
-}
-
-static void dessiner_joueur_3d(int cx, int cy) {
-    int rayon;
-
-    rayon = TAILLE_CASE / 3;
-
-    MLV_draw_filled_ellipse(cx, cy + 22, rayon - 2, 9, MLV_rgba(0, 0, 0, 115));
-    MLV_draw_filled_circle(cx, cy - 2, rayon, MLV_rgba(20, 75, 185, 255));
-    MLV_draw_filled_circle(cx - 2, cy - 6, rayon - 4, MLV_rgba(45, 130, 250, 255));
-    MLV_draw_filled_circle(cx - 9, cy - 14, 6, MLV_rgba(175, 215, 255, 180));
-
-    MLV_draw_filled_rectangle(cx - 14, cy - 10, 28, 12, MLV_rgba(245, 235, 215, 255));
-    MLV_draw_filled_rectangle(cx - 8, cy - 8, 4, 8, MLV_COLOR_BLACK);
-    MLV_draw_filled_rectangle(cx + 4, cy - 8, 4, 8, MLV_COLOR_BLACK);
-    MLV_draw_circle(cx, cy - 2, rayon, MLV_COLOR_WHITE);
+    MLV_draw_filled_circle(px, py, rayon, MLV_COLOR_CYAN);
+    MLV_draw_circle(px, py, rayon, MLV_COLOR_WHITE);
 }
 
 static void dessiner_hud(int largeur_plateau, const Entites *e, int niveau, long temps_ms) {
@@ -162,17 +98,18 @@ static void dessiner_hud(int largeur_plateau, const Entites *e, int niveau, long
     int sec;
     char hud[160];
 
-    total_s = (int)(temps_ms / 1000);
+    total_s = (int)(temps_ms / 1000L);
     if (total_s < 0) {
         total_s = 0;
     }
+
     min = total_s / 60;
     sec = total_s % 60;
 
-    sprintf(hud, "Niveau %d | Temps: %02d:%02d | Score: %d | Bombes: %d | Portee: %d | [ECHAP] Pause",
+    sprintf(hud, "Niveau %d | Temps %02d:%02d | Score %d | Bombes %d | Portee %d | [ECHAP] Pause",
             niveau, min, sec, e->joueur.score, e->joueur.bombes_max, e->joueur.portee);
-    MLV_draw_filled_rectangle(0, 0, largeur_plateau, 26, MLV_rgba(12, 18, 32, 215));
-    MLV_draw_line(0, 26, largeur_plateau, 26, MLV_COLOR_GOLD);
+
+    MLV_draw_filled_rectangle(0, 0, largeur_plateau, 26, MLV_rgba(15, 25, 45, 220));
     MLV_draw_text(10, 6, hud, MLV_COLOR_GOLD);
 }
 
@@ -183,10 +120,21 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
     int y;
     int cx;
     int cy;
-    TypeCase t;
     TypeBonus tb;
+    MLV_Image *img_bombe;
+    MLV_Image *img_explosion;
 
     MLV_clear_window(MLV_COLOR_BLACK);
+
+    img_bombe = MLV_load_image("assets/b1bcbe07190112f23ce513923dc264021.png");
+    if (img_bombe != NULL) {
+        MLV_resize_image(img_bombe, TAILLE_CASE - 16, TAILLE_CASE - 16);
+    }
+
+    img_explosion = MLV_load_image("assets/explosion-massive-fumee-feu_1270823-3751.png");
+    if (img_explosion != NULL) {
+        MLV_resize_image(img_explosion, TAILLE_CASE - 12, TAILLE_CASE - 12);
+    }
 
     for (l = 0; l < p->lignes; l++) {
         for (c = 0; c < p->colonnes; c++) {
@@ -194,35 +142,33 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
             y = l * TAILLE_CASE;
             cx = x + TAILLE_CASE / 2;
             cy = y + TAILLE_CASE / 2;
-            t = plateau_get(p, l, c);
 
-            if (t == MUR_SOLIDE) {
-                dessiner_mur_solide_3d(x, y);
-            } else if (t == MUR_DESTRUCTIBLE) {
-                dessiner_mur_destructible_3d(x, y);
-            } else {
-                dessiner_sol_3d(p, l, c, x, y);
-            }
+            dessiner_case(p, l, c);
 
             tb = bonus_a(e->bonus, l, c);
             if (tb != BONUS_AUCUN) {
-                dessiner_bonus_3d(tb, cx, cy);
+                dessiner_bonus(tb, cx, cy);
             }
 
             if (bombe_presente(e->bombes, l, c)) {
-                dessiner_bombe_3d(cx, cy);
+                dessiner_bombe(img_bombe, cx, cy);
             }
 
             if (explosion_presente(e->explosions, l, c)) {
-                dessiner_explosion_3d(x, y);
+                dessiner_explosion(img_explosion, x, y);
             }
         }
     }
 
     if (e->joueur.vivant) {
-        cx = (int)e->joueur.x;
-        cy = (int)e->joueur.y;
-        dessiner_joueur_3d(cx, cy);
+        dessiner_joueur((int)e->joueur.x, (int)e->joueur.y);
+    }
+
+    if (img_bombe != NULL) {
+        MLV_free_image(img_bombe);
+    }
+    if (img_explosion != NULL) {
+        MLV_free_image(img_explosion);
     }
 
     dessiner_hud(p->colonnes * TAILLE_CASE, e, niveau, temps_ms);
@@ -238,10 +184,8 @@ void affichage_meilleurs_scores(int largeur, int hauteur) {
     int i;
     int cx;
     int cy;
-    int col_gauche;
-    int col_droite;
-    int larg_carte;
-    int haut_carte;
+    int g;
+    int d;
     int sec;
     int dix;
     MLV_Image *fond;
@@ -261,83 +205,90 @@ void affichage_meilleurs_scores(int largeur, int hauteur) {
         MLV_clear_window(MLV_rgba(20, 35, 65, 255));
     }
 
-    larg_carte = largeur / 3;
-    if (larg_carte < 220) {
-        larg_carte = 220;
-    }
-    haut_carte = hauteur - 250;
-    if (haut_carte < 180) {
-        haut_carte = 180;
-    }
+    g = largeur / 2 - 320;
+    d = largeur / 2 + 20;
 
-    col_gauche = largeur / 2 - larg_carte - 20;
-    col_droite = largeur / 2 + 20;
+    MLV_draw_filled_rectangle(g, 150, 300, 340, MLV_rgba(12, 22, 42, 210));
+    MLV_draw_rectangle(g, 150, 300, 340, MLV_COLOR_GOLD);
 
-    MLV_draw_filled_rectangle(col_gauche, 145, larg_carte, haut_carte, MLV_rgba(12, 22, 42, 210));
-    MLV_draw_rectangle(col_gauche, 145, larg_carte, haut_carte, MLV_COLOR_GOLD);
+    MLV_draw_filled_rectangle(d, 150, 300, 340, MLV_rgba(12, 22, 42, 210));
+    MLV_draw_rectangle(d, 150, 300, 340, MLV_COLOR_GOLD);
 
-    MLV_draw_filled_rectangle(col_droite, 145, larg_carte, haut_carte, MLV_rgba(12, 22, 42, 210));
-    MLV_draw_rectangle(col_droite, 145, larg_carte, haut_carte, MLV_COLOR_GOLD);
-
-    MLV_draw_text(col_gauche + 16, 160, "TOP 10 SCORES", MLV_COLOR_GOLD);
+    MLV_draw_text(g + 15, 165, "TOP 10 SCORES", MLV_COLOR_GOLD);
     if (cl_scores.nb == 0) {
-        MLV_draw_text(col_gauche + 16, 195, "Aucun score enregistre.", MLV_COLOR_WHITE);
+        MLV_draw_text(g + 15, 200, "Aucun score enregistre.", MLV_COLOR_WHITE);
     } else {
         for (i = 0; i < cl_scores.nb; i++) {
             sprintf(ligne, "%2d. %-12s %d pts", i + 1, cl_scores.liste[i].nom, cl_scores.liste[i].valeur);
-            MLV_draw_text(col_gauche + 16, 195 + i * 28, ligne, MLV_COLOR_WHITE);
+            MLV_draw_text(g + 15, 200 + i * 28, ligne, MLV_COLOR_WHITE);
         }
     }
 
-    MLV_draw_text(col_droite + 16, 160, "TOP 10 MEILLEURS TEMPS", MLV_COLOR_GOLD);
+    MLV_draw_text(d + 15, 165, "TOP 10 MEILLEURS TEMPS", MLV_COLOR_GOLD);
     if (cl_temps.nb == 0) {
-        MLV_draw_text(col_droite + 16, 195, "Aucun temps enregistre.", MLV_COLOR_WHITE);
+        MLV_draw_text(d + 15, 200, "Aucun temps enregistre.", MLV_COLOR_WHITE);
     } else {
         for (i = 0; i < cl_temps.nb; i++) {
             sec = cl_temps.liste[i].valeur / 1000;
             dix = (cl_temps.liste[i].valeur % 1000) / 100;
             sprintf(ligne, "%2d. %-12s %d.%ds", i + 1, cl_temps.liste[i].nom, sec, dix);
-            MLV_draw_text(col_droite + 16, 195 + i * 28, ligne, MLV_COLOR_WHITE);
+            MLV_draw_text(d + 15, 200 + i * 28, ligne, MLV_COLOR_WHITE);
         }
     }
 
-    MLV_draw_filled_rectangle(largeur / 2 - 135, hauteur - 52, 270, 28, MLV_rgba(12, 22, 42, 220));
-    MLV_draw_text(largeur / 2 - 115, hauteur - 45, "Cliquez pour revenir au menu", MLV_COLOR_GOLD);
+    MLV_draw_filled_rectangle(largeur / 2 - 135, hauteur - 50, 270, 28, MLV_rgba(12, 22, 42, 220));
+    MLV_draw_text(largeur / 2 - 115, hauteur - 43, "Cliquez pour revenir au menu", MLV_COLOR_GOLD);
 
     MLV_actualise_window();
     MLV_wait_mouse(&cx, &cy);
 }
 
-void affichage_saisir_nom(int largeur, int hauteur, char *nom, int taille_max) {
-    char *saisie;
+static void nettoyer_nom(char *nom) {
     int i;
-    int j;
 
-    saisie = NULL;
-    MLV_clear_window(MLV_rgba(20, 35, 65, 255));
-    MLV_wait_input_box(
-        largeur / 2 - 200, hauteur / 2 - 40,
-        largeur / 2 + 200, hauteur / 2 + 40,
-        MLV_COLOR_GOLD, MLV_COLOR_WHITE, MLV_rgba(10, 20, 40, 255),
-        "Votre nom (sans espace) : ",
-        &saisie
-    );
-
-    j = 0;
-    if (saisie != NULL) {
-        for (i = 0; saisie[i] != '\0' && j < taille_max - 1; i++) {
-            if (saisie[i] == ' ' || saisie[i] == '\t') {
-                nom[j] = '_';
-            } else {
-                nom[j] = saisie[i];
-            }
-            j++;
+    if (nom != NULL) {
+        if (nom[0] == '\0') {
+            strcpy(nom, "Joueur");
         }
-        free(saisie);
-    }
-    nom[j] = '\0';
 
-    if (j == 0) {
-        sprintf(nom, "Anonyme");
+        for (i = 0; nom[i] != '\0'; i++) {
+            if (nom[i] == ' ') {
+                nom[i] = '_';
+            }
+        }
     }
 }
+
+void affichage_saisir_nom(int largeur, int hauteur, char *saisie, int taille_max) {
+    char *texte;
+    int i;
+
+    if (saisie != NULL && taille_max > 1) {
+        texte = NULL;
+        saisie[0] = '\0';
+
+        MLV_clear_window(MLV_rgba(20, 35, 65, 255));
+        MLV_draw_text(largeur / 2 - 110, hauteur / 2 - 40, "Entrez votre nom :", MLV_COLOR_GOLD);
+
+        MLV_wait_input_box(
+            largeur / 2 - 140, hauteur / 2, 280, 30,
+            MLV_COLOR_GOLD, MLV_COLOR_WHITE, MLV_rgba(12, 22, 42, 240),
+            "Nom : ", &texte
+        );
+
+        if (texte != NULL) {
+            i = 0;
+            while (i < taille_max - 1 && texte[i] != '\0') {
+                saisie[i] = texte[i];
+                i++;
+            }
+            saisie[i] = '\0';
+            free(texte);
+        }
+
+        nettoyer_nom(saisie);
+    }
+}
+
+
+
