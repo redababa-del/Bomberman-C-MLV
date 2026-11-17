@@ -353,7 +353,6 @@ static void afficher_colonne_scores(const char *nom_fichier, int x) {
 
     /* Ouvre le fichier en lecture seule */
     f = fopen(nom_fichier, "r");
-
     if (f == NULL) {
         /* Affiche un message si le fichier n'existe pas */
         MLV_draw_text(x, y, "Aucun score enregistre.", MLV_COLOR_WHITE);
@@ -375,7 +374,6 @@ static void afficher_colonne_scores(const char *nom_fichier, int x) {
             MLV_draw_text(x, y, "Aucune donnee.", MLV_COLOR_WHITE);
         }
 
-        /* Ferme le fichier */
         fclose(f);
     }
 }
@@ -455,7 +453,7 @@ void affichage_saisir_nom(int largeur, int hauteur, char *saisie, int taille_max
             "Nom : ", &texte
         );
 
-        /* Copie la saisie de maniere bornee puis libere le tampon renvoye par MLV */
+        /* Copie la saisie  */
         if (texte != NULL) {
             i = 0;
             while (i < taille_max - 1 && texte[i] != '\0') {
@@ -466,7 +464,7 @@ void affichage_saisir_nom(int largeur, int hauteur, char *saisie, int taille_max
             free(texte);
         }
 
-        /* Nettoie le nom */
+        
         nettoyer_nom(saisie);
     }
 }
