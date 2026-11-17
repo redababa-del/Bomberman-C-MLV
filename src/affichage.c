@@ -220,7 +220,7 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
     MLV_Image *img_b_flamme;
 
     taille_b = (TAILLE_CASE / 4) * 2;
-    taille_j = TAILLE_CASE + 14;
+    taille_j = TAILLE_CASE + 20;
 
     /* Nettoie la fenetre avant de redessiner la nouvelle image */
     MLV_clear_window(MLV_COLOR_BLACK);
