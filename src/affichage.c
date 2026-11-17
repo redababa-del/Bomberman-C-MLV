@@ -10,8 +10,7 @@
 #include "score.h"
 
 /* Dessine une case du plateau : mur solide, mur destructible ou sol */
-static void dessiner_case(const Plateau *p, int l, int c,
-                          MLV_Image *img_solide, MLV_Image *img_dest, MLV_Image *img_sol) {
+static void dessiner_case(const Plateau *p, int l, int c, MLV_Image *img_solide, MLV_Image *img_dest, MLV_Image *img_sol) {
     int x;
     int y;
     int type;
@@ -51,8 +50,7 @@ static void dessiner_case(const Plateau *p, int l, int c,
 }
 
 /* Dessine un bonus autour du centre (cx, cy) selon son type */
-static void dessiner_bonus(TypeBonus tb, int cx, int cy,
-                           MLV_Image *img_b, MLV_Image *img_p, MLV_Image *img_f) {
+static void dessiner_bonus(TypeBonus tb, int cx, int cy, MLV_Image *img_b, MLV_Image *img_p, MLV_Image *img_f) {
     int rayon;
 
     /* Rayon correspondant a un quart de case (diametre = demi-case) */
