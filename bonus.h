@@ -13,8 +13,7 @@ void bonus_tirer(Bonus bonus[], int ligne, int colonne);
 /* Renvoie le type du bonus actif à la position donnée, ou BONUS_AUCUN. */
 TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne);
 
-/* Si le joueur est sur un bonus actif, applique son effet et le désactive.
-   Renvoie 1 si un bonus a été ramassé, 0 sinon. */
+/* Si le joueur est sur un bonus actif, applique son effet et le désactive (Renvoie 1 si un bonus a été ramassé, 0 sinon) */
 int bonus_ramasser(Entites *e);
 
 #endif
