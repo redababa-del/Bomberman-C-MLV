@@ -2,8 +2,7 @@
 #include "bonus.h"
 
 /* Applique l'effet d'un bonus au joueur, en respectant les limites. */
-static void appliquer_bonus(Joueur *j, TypeBonus type)
-{
+static void appliquer_bonus(Joueur *j, TypeBonus type){
     if (type == BONUS_BOMBE && j->bombes_max < BOMBES_MAX) {
         j->bombes_max++;
     } else if (type == BONUS_FLAMME && j->portee < PORTEE_MAX) {
@@ -15,18 +14,16 @@ static void appliquer_bonus(Joueur *j, TypeBonus type)
     }
 }
 
-/* Met tous les bonus du tableau à l'état inactif. */
-void bonus_init(Bonus bonus[])
-{
+/* Met ts les bonus du tableau à l'état inactif. */
+void bonus_init(Bonus bonus[]){
     int i;
 
     for (i = 0; i < MAX_BONUS; i++)
         bonus[i].actif = 0;
 }
 
-/* Tire au sort si un bonus apparaît à la position donnée et le crée. */
-void bonus_tirer(Bonus bonus[], int ligne, int colonne)
-{
+/* Tire au sort si un bonus apparaît à la position donnée et le cre. */
+void bonus_tirer(Bonus bonus[], int ligne, int colonne){
     int i;
 
     if (rand() % PROBA_BONUS != 0)
@@ -43,9 +40,8 @@ void bonus_tirer(Bonus bonus[], int ligne, int colonne)
     }
 }
 
-/* Renvoie le type du bonus actif à la position donnée, ou BONUS_AUCUN. */
-TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne)
-{
+/* Renvoie type bonus actif a la position donnee, ou BONUS_AUCUN. */
+TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne){
     int i;
 
     for (i = 0; i < MAX_BONUS; i++) {
@@ -56,10 +52,8 @@ TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne)
     return BONUS_AUCUN;
 }
 
-/* Si le joueur est sur un bonus actif, l'applique et le désactive.
-   Renvoie 1 si un bonus a été ramassé, 0 sinon. */
-int bonus_ramasser(Entites *e)
-{
+/* Si le joueur est sur un bonus actif, l'applique et le desactive (Renvoie 1 si un bonus a été ramassé, 0 sinon ) */
+int bonus_ramasser(Entites *e){
     int i;
 
     for (i = 0; i < MAX_BONUS; i++) {
