@@ -57,13 +57,10 @@ int menu_principal(int largeur, int hauteur) {
     y4 = y3 + 70;
 
     /* 2. Dessin de l'ecran */
-    /* Efface la fenetre avant de dessiner pour eviter les restes de l'ecran precedent */
     MLV_clear_window(MLV_COLOR_BLACK);
-
-    /* Chargement et redimensionnement de l'image en gardant les proportions */
     image = MLV_load_image("assets/image.jpg");
     if (image != NULL) {
-        MLV_resize_image_with_proportions(image, largeur, hauteur);
+        MLV_resize_image(image, largeur, hauteur);
         MLV_draw_image(image, 0, 0);
         MLV_free_image(image);
     } else {
@@ -94,7 +91,6 @@ int menu_principal(int largeur, int hauteur) {
     return choix;
 }
 
-
 int menu_pause(int largeur, int hauteur) {
     int choix;
     int clic_x;
@@ -110,10 +106,10 @@ int menu_pause(int largeur, int hauteur) {
     y3 = y2 + 70;
 
     /* 2. Dessin de l'ecran */
-    /* Chargement et redimensionnement de l'image en gardant les proportions */
+    MLV_clear_window(MLV_COLOR_BLACK);
     image = MLV_load_image("assets/image_pause.jpg");
     if (image != NULL) {
-        MLV_resize_image_with_proportions(image, largeur, hauteur);
+        MLV_resize_image(image, largeur, hauteur);
         MLV_draw_image(image, 0, 0);
         MLV_free_image(image);
     } else {
@@ -155,12 +151,14 @@ int ecran_fin(int largeur, int hauteur, int gagne) {
     /* Pour avoir la meme marge a gauche et a droite, on divise ce vide par deux */
     bouton_x = (largeur - 200) / 2;
 
+    MLV_clear_window(MLV_COLOR_BLACK);
+
     if (gagne != 0) {
         y1 = (hauteur / 2) + 20;
         y2 = y1 + 70;
         image = MLV_load_image("assets/image_victoire.jpg");
         if (image != NULL) {
-            MLV_resize_image_with_proportions(image, largeur, hauteur);
+            MLV_resize_image(image, largeur, hauteur);
             MLV_draw_image(image, 0, 0);
             MLV_free_image(image);
         } else {
@@ -174,7 +172,7 @@ int ecran_fin(int largeur, int hauteur, int gagne) {
         y1 = (hauteur - 50) / 2;
         image = MLV_load_image("assets/image_defaite.jpg");
         if (image != NULL) {
-            MLV_resize_image_with_proportions(image, largeur, hauteur);
+            MLV_resize_image(image, largeur, hauteur);
             MLV_draw_image(image, 0, 0);
             MLV_free_image(image);
         } else {
@@ -221,10 +219,10 @@ int choix_slot(int largeur, int hauteur) {
     y5 = y4 + 70;
 
     /* 2. Dessin de l'ecran */
-    /* Chargement et redimensionnement de l'image en gardant les proportions */
+    MLV_clear_window(MLV_COLOR_BLACK);
     image = MLV_load_image("assets/image_sauvegardes.jpg");
     if (image != NULL) {
-        MLV_resize_image_with_proportions(image, largeur, hauteur);
+        MLV_resize_image(image, largeur, hauteur);
         MLV_draw_image(image, 0, 0);
         MLV_free_image(image);
     } else {
@@ -264,7 +262,7 @@ int confirmer_ecrasement(int largeur, int hauteur) {
     int choix, clic_x, clic_y;
     int bouton_x, y_oui, y_non;
 
-    /* Centre les deux boutons horizontalement  */
+    /* Centre les deux boutons horizontalement */
     bouton_x = (largeur - 200) / 2;
 
     /* Place les deux boutons l'un sous l'autre sous le message */
@@ -294,6 +292,4 @@ int confirmer_ecrasement(int largeur, int hauteur) {
     }
 
     return choix;
-}
-
-
+} 

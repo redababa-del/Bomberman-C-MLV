@@ -308,7 +308,7 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
         dessiner_joueur(img_joueur, e->joueur.x, e->joueur.y);
     }
 
-    /* Libere toutes les images chargees  */
+    /* Libere toutes les images chargees */
     if (img_solide != NULL) {
         MLV_free_image(img_solide);
     }
@@ -404,7 +404,10 @@ void affichage_meilleurs_scores(int largeur, int hauteur) {
     int d;
     MLV_Image *fond;
 
-    /* Charge l'image de fond */
+    /* Nettoie la fenetre avant de dessiner l'ecran des scores */
+    MLV_clear_window(MLV_COLOR_BLACK);
+
+    /* Charge et redimensionne l'image de fond */
     fond = MLV_load_image("assets/image_scores.jpg");
     if (fond != NULL) {
         MLV_resize_image(fond, largeur, hauteur);
