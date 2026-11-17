@@ -6,7 +6,7 @@
 #include "plateau.h"
 
 
-/* met le j a pos depart (tt valeurs par default) */
+/* met le joueur a pos depart (tt valeurs par default) */
 void joueur_init(joueur *j, int ligne, int colonne);
 
 /* met tt les touches en relachement */
