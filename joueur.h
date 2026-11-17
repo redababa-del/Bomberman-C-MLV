@@ -7,7 +7,7 @@
 
 
 /* met le joueur a pos depart (tt valeurs par default) */
-void joueur_init(joueur *j, int ligne, int colonne);
+void joueur_init(Joueur *j, int ligne, int colonne);
 
 /* met tt les touches en relachement */
 void touches_init(Touches *t);
