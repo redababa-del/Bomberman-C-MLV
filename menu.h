@@ -30,6 +30,9 @@ int ecran_fin (int largeur, int hauteur, int gagne);
 /*Choix du slot*/
 int choix_slot (int largeur, int hauteur);
 
+/*Message de confirmation*/
+int confirmer_ecrasement(int largeur, int hauteur); 
+
 
 
 

@@ -14,3 +14,4 @@ void affichage_meilleurs_scores(int largeur, int hauteur);
 void affichage_saisir_nom(int largeur, int hauteur, char *nom, int taille_max);
 
 #endif
+

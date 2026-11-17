@@ -49,4 +49,7 @@ int sauvegarde_ecrire (int slot, Plateau *p, Entites *e, int niveau, long temps_
  */
 int sauvegarde_charger(int slot, Plateau *p, Entites *e, int *niveau, long *temps_ecoule_ms);
 
+
+
+
 #endif

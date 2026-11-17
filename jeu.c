@@ -68,7 +68,13 @@ static void gerer_evenements(Entites *e, Plateau *p, int largeur, int hauteur,
             if (choix_p == MENU_PAUSE_SAUVEGARDER) {
                 slot = choix_slot(largeur, hauteur);
                 if (slot != MENU_ANNULER) {
-                    sauvegarde_ecrire(slot, p, e, niveau, temps_actuel_ms);
+                    if (sauvegarde_existe(slot)) {
+                        if (confirmer_ecrasement(largeur, hauteur) == 1) {
+                            sauvegarde_ecrire(slot, p, e, niveau, temps_actuel_ms);
+                        }
+                    } else {
+                        sauvegarde_ecrire(slot, p, e, niveau, temps_actuel_ms);
+                    }
                 }
             } else if (choix_p == MENU_PAUSE_REVENIR_MENU_PRINCIPAL) {
                 *en_jeu = 0;
@@ -83,6 +89,7 @@ static void gerer_evenements(Entites *e, Plateau *p, int largeur, int hauteur,
         }
     }
 }
+
 
 void jeu_lancer_partie(int largeur, int hauteur, int charger_sauvegarde) {
     Plateau p;
