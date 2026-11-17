@@ -58,7 +58,7 @@ int menu_principal(int largeur, int hauteur) {
 
     /* 2. Dessin de l'ecran */
     MLV_clear_window(MLV_COLOR_BLACK);
-    image = MLV_load_image("assets/image.jpg");
+    image = MLV_load_image("assets/image_menu.jpg");
     if (image != NULL) {
         MLV_resize_image(image, largeur, hauteur);
         MLV_draw_image(image, 0, 0);
