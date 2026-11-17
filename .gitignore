@@ -1,4 +1,4 @@
 *.o
 *.exe
 jeu_bomberman
-test*
+test.c
