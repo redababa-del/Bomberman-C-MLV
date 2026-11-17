@@ -340,14 +340,13 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
     MLV_actualise_window();
 }
 
-/* Lit un fichier texte (nom puis entier) et affiche une colonne */
-static void afficher_colonne_fichier(const char *nom_fichier, int x, int est_temps) {
+/* Lit un fichier texte (nom puis score) et affiche le classement des scores */
+static void afficher_colonne_scores(const char *nom_fichier, int x) {
     FILE *f;
     char nom[32];
-    int valeur;
+    int score;
     int rang;
     int y;
-    int sec;
 
     rang = 1;
     y = 200;
@@ -357,27 +356,14 @@ static void afficher_colonne_fichier(const char *nom_fichier, int x, int est_tem
 
     if (f == NULL) {
         /* Affiche un message si le fichier n'existe pas */
-        if (est_temps) {
-            MLV_draw_text(x, y, "Aucun temps enregistre.", MLV_COLOR_WHITE);
-        } else {
-            MLV_draw_text(x, y, "Aucun score enregistre.", MLV_COLOR_WHITE);
-        }
+        MLV_draw_text(x, y, "Aucun score enregistre.", MLV_COLOR_WHITE);
     } else {
-        /* Lit jusqu'a 10 lignes contenant un nom et un entier */
-        while (rang <= 10 && fscanf(f, "%s %d", nom, &valeur) == 2) {
+        /* Lit jusqu'a 10 lignes contenant un nom et un score */
+        while (rang <= 10 && fscanf(f, "%s %d", nom, &score) == 2) {
             dessiner_nombre(x, y, rang);
             MLV_draw_text(x + 25, y, nom, MLV_COLOR_WHITE);
-
-            if (est_temps) {
-                /* Convertit des millisecondes en secondes */
-                sec = valeur / 1000;
-                dessiner_nombre(x + 175, y, sec);
-                MLV_draw_text(x + 230, y, "s", MLV_COLOR_GOLD);
-            } else {
-                /* Affiche directement le score en points */
-                dessiner_nombre(x + 175, y, valeur);
-                MLV_draw_text(x + 230, y, "pts", MLV_COLOR_GOLD);
-            }
+            dessiner_nombre(x + 175, y, score);
+            MLV_draw_text(x + 230, y, "pts", MLV_COLOR_GOLD);
 
             /* Passe a la ligne suivante vers le bas */
             y = y + 28;
@@ -394,12 +380,11 @@ static void afficher_colonne_fichier(const char *nom_fichier, int x, int est_tem
     }
 }
 
-/* Affiche les meilleurs scores et temps puis attend un clic souris */
+/* Affiche les meilleurs scores puis attend un clic souris */
 void affichage_meilleurs_scores(int largeur, int hauteur) {
     int cx;
     int cy;
-    int g;
-    int d;
+    int cadre_x;
     MLV_Image *fond;
 
     /* Nettoie la fenetre avant de dessiner l'ecran des scores */
@@ -415,22 +400,15 @@ void affichage_meilleurs_scores(int largeur, int hauteur) {
         MLV_clear_window(MLV_rgba(20, 35, 65, 255));
     }
 
-    /* Abscisse gauche des deux cadres (scores a gauche, temps a droite) */
-    g = largeur / 2 - 320;
-    d = largeur / 2 + 20;
+    /* Centre le cadre des meilleurs scores horizontalement */
+    cadre_x = largeur / 2 - 150;
 
-    MLV_draw_filled_rectangle(g, 150, 300, 340, MLV_rgba(12, 22, 42, 210));
-    MLV_draw_rectangle(g, 150, 300, 340, MLV_COLOR_GOLD);
+    MLV_draw_filled_rectangle(cadre_x, 150, 300, 340, MLV_rgba(12, 22, 42, 210));
+    MLV_draw_rectangle(cadre_x, 150, 300, 340, MLV_COLOR_GOLD);
 
-    MLV_draw_filled_rectangle(d, 150, 300, 340, MLV_rgba(12, 22, 42, 210));
-    MLV_draw_rectangle(d, 150, 300, 340, MLV_COLOR_GOLD);
-
-    /* Remplit les deux colonnes a partir des fichiers texte */
-    MLV_draw_text(g + 15, 165, "TOP 10 SCORES", MLV_COLOR_GOLD);
-    afficher_colonne_fichier("scores.txt", g + 15, 0);
-
-    MLV_draw_text(d + 15, 165, "TOP 10 MEILLEURS TEMPS", MLV_COLOR_GOLD);
-    afficher_colonne_fichier("temps.txt", d + 15, 1);
+    /* Remplit le classement a partir du fichier texte */
+    MLV_draw_text(cadre_x + 15, 165, "TOP 10 SCORES", MLV_COLOR_GOLD);
+    afficher_colonne_scores("scores.txt", cadre_x + 15);
 
     /* Indication de retour au menu */
     MLV_draw_filled_rectangle(largeur / 2 - 135, hauteur - 50, 270, 28, MLV_rgba(12, 22, 42, 220));
