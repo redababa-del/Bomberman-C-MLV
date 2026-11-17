@@ -1,4 +1,3 @@
-
 CC = gcc
 CFLAGS = -W -Wall -std=c89 -pedantic -D_POSIX_C_SOURCE=199309L
 CPPFLAGS = -Iincludes
