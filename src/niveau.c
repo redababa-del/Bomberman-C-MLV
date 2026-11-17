@@ -1,4 +1,3 @@
-```c
 #include <stdlib.h>
 #include "niveau.h"
 
@@ -238,4 +237,3 @@ int niveau_charger(Plateau *p, int numero, Position *depart) {
     }
     return ok;
 }
-```
