@@ -18,6 +18,13 @@ Le score du joueur est calculé selon la formule suivante :
 
 Le top 10 des meilleurs scores est enregistré dans le fichier `scores.txt`.
 
+## Comment jouer :
+### Contrôles
+### Déplacement
+### Bombes
+### Explosions
+### Bonus
+
 ## Sauvegardes
 Le jeu propose 4 slots de sauvegarde (fichiers texte indépendants). 
 Si le dossier de sauvegarde n'existe pas, il est créé à la volée. En cas de fichier corrompu ou de données aberrantes (comme des dimensions hors limites), le jeu refuse le chargement et retourne au menu principal sans planter.
