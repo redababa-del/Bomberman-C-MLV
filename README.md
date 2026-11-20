@@ -20,10 +20,13 @@ Le top 10 des meilleurs scores est enregistré dans le fichier `scores.txt`.
 
 ## Comment jouer :
 ### Contrôles
-### Déplacement
-### Bombes
-### Explosions
-### Bonus
+  Au début de la partie, le joueur est placé à sa position de départ par `joueur_init`. On le contrôle avec les flèches ou avec ZQSD, au choix, et les deux marchent en même temps. `touches_maj` retient quelles touches sont enfoncées, et `joueur_direction_voulue` les traduit en une direction.
+  Ensuite, c'est `joueur_maj` qui fait avancer le joueur. À chaque image, elle regarde s'il veut aller quelque part, si le petit délai entre deux pas est écoulé, et si la case visée est libre grâce à `joueur_peut_aller` (pas de mur, pas de bombe). Si tout est bon, il avance d'une case. Quand il meurt, c'est `joueur_tuer` qui le déclare.
+  
+### Déplacement :
+### Bombes : 
+### Explosions :
+### Bonus :
 
 ## Sauvegardes
 Le jeu propose 4 slots de sauvegarde (fichiers texte indépendants). 
