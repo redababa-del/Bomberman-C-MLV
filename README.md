@@ -9,14 +9,7 @@ Pour compiler le jeu, un `Makefile` est fourni. Il utilise la norme C89 (`-std=c
 - **Exécuter :** `./jeu_bomberman`
 - **Nettoyer les fichiers compilés :** `make clean`
 
-## Calcul du Score
-Le score du joueur est calculé selon la formule suivante :
-- **100 points** par niveau terminé.
-- **10 points** par mur destructible détruit.
-- **5 points** par seconde restante sous la barre des 120 secondes (soit `5 × max(0, 120 - secondes passées sur le niveau)`).
-- **20 points** par bonus ramassé.
 
-Le top 10 des meilleurs scores est enregistré dans le fichier `scores.txt`.
 
 ## Comment jouer :
 ### Contrôles
@@ -39,6 +32,18 @@ Lorsqu'un mur destructible est détruit, `bonus_tirer` donne une chance sur troi
 - Des patins pour accélérer les déplacements.
 bonus_a permet de repérer les bonus sur le plateau. En marchant dessus, bonus_ramasser applique leur effet et les fait disparaître.
 Les bonus ont des limites : 8 bombes maximum, 10 cases de portée et un délai de déplacement minimum de 60 ms, réduit de 15 ms par bonus de patins.
+
+
+
+## Calcul du Score
+Le score du joueur est calculé selon la formule suivante :
+- **100 points** par niveau terminé.
+- **10 points** par mur destructible détruit.
+- **5 points** par seconde restante sous la barre des 120 secondes (soit `5 × max(0, 120 - secondes passées sur le niveau)`).
+- **20 points** par bonus ramassé.
+
+Le top 10 des meilleurs scores est enregistré dans le fichier `scores.txt`.
+
 
 
 ## Sauvegardes
