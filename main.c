@@ -8,10 +8,10 @@
 #include "niveau.h"
 #include "temps.h"
 
-#define DELAI_IMAGE_MS 16 /* Pour viser environ 60 images par seconde */
-#define TAILLE_CASE 80 /* Chaque case fera 80x80 pixels */
+#define DELAI_IMAGE_MS 16 /* vise environ 60 image/s */
+#define TAILLE_CASE 80 /* chaque case fera 80x80 pixels */
 
-/* Fonction d'affichage du plateau par MLV - reservee a la Personne C par la suite */
+/* Fonction d'affichage du plateau*/
 void afficher_plateau_mlv(Plateau *p) {
     int l, c, x, y;
     TypeCase t;
@@ -24,11 +24,11 @@ void afficher_plateau_mlv(Plateau *p) {
             t = plateau_get(p, l, c);
 
             if (t == MUR_SOLIDE) {
-                MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_COLOR_DARK_GREY);
+                MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(55, 55, 55, 200));
             } else if (t == MUR_DESTRUCTIBLE) {
-                MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_COLOR_BROWN);
+                MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(155, 105, 60, 255));
             } else {
-                MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_COLOR_DARK_GREEN);
+                MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(0, 100, 0, 255));
             }
 
             /* Bordure noire */
