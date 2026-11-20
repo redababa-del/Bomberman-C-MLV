@@ -4,6 +4,7 @@
 
 #include "types.h"
 #include "plateau.h"
+#include <MLV/MLV_all.h>
 
 
 /* met le joueur a pos depart (tt valeurs par default) */

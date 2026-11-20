@@ -3,13 +3,14 @@
 #include <time.h>
 #include <MLV/MLV_all.h>
 
-/* Inclusion des modules de la Personne A */
 #include "plateau.h"
 #include "niveau.h"
 #include "temps.h"
 
 #define DELAI_IMAGE_MS 16 /* vise environ 60 image/s */
 #define TAILLE_CASE 80 /* chaque case fera 80x80 pixels */
+
+
 
 /* Fonction d'affichage du plateau*/
 void afficher_plateau_mlv(Plateau *p) {
@@ -30,7 +31,6 @@ void afficher_plateau_mlv(Plateau *p) {
             } else {
                 MLV_draw_filled_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_rgba(0, 100, 0, 255));
             }
-
             /* Bordure noire */
             MLV_draw_rectangle(x, y, TAILLE_CASE, TAILLE_CASE, MLV_COLOR_BLACK);
         }
@@ -38,7 +38,7 @@ void afficher_plateau_mlv(Plateau *p) {
 }
 
 int main(void) {
-    /* 1. Declaration de TOUTES les variables en debut de fonction (Norme C89) */
+    /* 1. Declaration de tt les variables en debut de fonction */
     int statut;
     int continuer;
     Plateau p;
@@ -61,9 +61,7 @@ int main(void) {
     }
 
     if (continuer) {
-        MLV_create_window("Bomberman", "Bomberman", 
-                          p.colonnes * TAILLE_CASE, 
-                          p.lignes * TAILLE_CASE);
+        MLV_create_window("Bomberman", "Bomberman", p.colonnes * TAILLE_CASE, p.lignes * TAILLE_CASE);
     }
 
     /* 3. La boucle de jeu imposee par l'enonce */
@@ -102,7 +100,7 @@ int main(void) {
     if (statut == EXIT_SUCCESS) {
         MLV_free_window();
     }
-    
+
     /* 4. Un seul return a la fin */
     return statut;
 }
