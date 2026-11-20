@@ -20,13 +20,26 @@ Le top 10 des meilleurs scores est enregistré dans le fichier `scores.txt`.
 
 ## Comment jouer :
 ### Contrôles
-  Au début de la partie, le joueur est placé à sa position de départ par `joueur_init`. On le contrôle avec les flèches ou avec ZQSD, au choix, et les deux marchent en même temps. `touches_maj` retient quelles touches sont enfoncées, et `joueur_direction_voulue` les traduit en une direction.
-  Ensuite, c'est `joueur_maj` qui fait avancer le joueur. À chaque image, elle regarde s'il veut aller quelque part, si le petit délai entre deux pas est écoulé, et si la case visée est libre grâce à `joueur_peut_aller` (pas de mur, pas de bombe). Si tout est bon, il avance d'une case. Quand il meurt, c'est `joueur_tuer` qui le déclare.
+début partie : le joueur est placé à sa position de départ par `joueur_init`. On le contrôle avec (flèches / ZQSD). `touches_maj` retient quelles touches sont cliqués, et `joueur_direction_voulue` les traduit en directions.
+Ensuite, c'est `joueur_maj` qui fait avancer le joueur. À chaque image, elle regarde s'il veut aller quelque part, si le petit délai entre deux pas est écoulé, et si la case visée est libre grâce à `joueur_peut_aller` (pas de mur, pas de bombe). Si tout est bon, il avance d'une case. Quand il meurt `joueur_tuer` le déclare.
   
-### Déplacement :
-### Bombes : 
-### Explosions :
-### Bonus :
+### Déplacement
+Le joueur avance case par case, avec un délai minimum de 150 ms entre chaque pas. `joueur_maj` utilise l'horloge réelle pour les déplacements, indépendamment du fps.
+En cas de plusieurs touches, `joueur_direction_voulue` applique la priorité : haut > bas > gauche > droite. Si la case visée est bloquée, la direction choisie reste la meme mais le joueur bouge pas.
+
+### Explosions
+`explosion_declencher` crée une flamme et ses propagations sur la case de la bombe et les quatre directions.
+`explosion_propager` fait avancer les flammes jusqu'à leur portée. Elles s'arrêtent devant les murs solides et détruisent les murs destructibles sans les traverser.
+Les flammes sont stockées dans un tableau séparé et disparaissent après 0,5 seconde. `explosion_presente` permet de détecter si le joueur se trouve sur une case en feu (Les explosions ne déclenchent pas les autres bombes).
+
+### Bonus
+Lorsqu'un mur destructible est détruit, `bonus_tirer` donne une chance sur trois de faire apparaître un bonus aléatoire :
+- Une bombe supplémentaire.
+- Une case de portée supplémentaire.
+- Des patins pour accélérer les déplacements.
+bonus_a permet de repérer les bonus sur le plateau. En marchant dessus, bonus_ramasser applique leur effet et les fait disparaître.
+Les bonus ont des limites : 8 bombes maximum, 10 cases de portée et un délai de déplacement minimum de 60 ms, réduit de 15 ms par bonus de patins.
+
 
 ## Sauvegardes
 Le jeu propose 4 slots de sauvegarde (fichiers texte indépendants). 
