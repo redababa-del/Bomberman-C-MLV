@@ -7,6 +7,7 @@
 #include <MLV/MLV_all.h>
 
 
+
 /* met le joueur a pos depart (tt valeurs par default) */
 void joueur_init(Joueur *j, int ligne, int colonne);
 
@@ -27,6 +28,7 @@ void joueur_maj(Entites *e, const Plateau *p);
 
 /* marque le j comme mort */
 void joueur_tuer(Joueur *j);
+
 
 
 #endif
