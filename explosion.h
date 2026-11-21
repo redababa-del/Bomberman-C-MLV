@@ -15,7 +15,7 @@ void explosion_declencher(Entites *e, Plateau *p, int ligne, int colonne, int po
 void explosions_maj(Explosion explosions[]);
 
 /* etat feu sur case, 1 oui, 0 sinon */
-int explosion_presente(const Expoltions explosions[], int ligne, int colonne);
+int explosion_presente(const Explosion explosions[], int ligne, int colonne);
 
 /* ajoute la duree de pause a l'instant de debut de chauqe explosion active */
 void explosions_decaler(Explosion explosions[], long duree_ms);
