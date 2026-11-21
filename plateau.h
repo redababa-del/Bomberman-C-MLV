@@ -35,8 +35,8 @@ typedef struct {
 } Plateau;
 
 int      plateau_init(Plateau *p, int lignes, int colonnes);
-int      plateau_dans_limites(Plateau *p, int l, int c);
-TypeCase plateau_get(Plateau *p, int l, int c);
+int      plateau_dans_limites(const Plateau *p, int l, int c);
+TypeCase plateau_get(const Plateau *p, int l, int c);
 void     plateau_set(Plateau *p, int l, int c, TypeCase t);
 void     plateau_poser_bordure_et_piliers(Plateau *p);
 int      plateau_compter_destructibles(Plateau *p);

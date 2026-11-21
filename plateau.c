@@ -31,7 +31,7 @@ int plateau_init(Plateau *p, int lignes, int colonnes) {
 }
 
 /* Renvoie 1 si (l, c) est une case du plateau, 0 sinon */
-int plateau_dans_limites(Plateau *p, int l, int c) {
+int plateau_dans_limites(const Plateau *p, int l, int c) {
     return l >= 0 && l < p->lignes && c >= 0 && c < p->colonnes;
 }
 
@@ -39,7 +39,7 @@ int plateau_dans_limites(Plateau *p, int l, int c) {
  * @brief Lit une case. Hors du plateau, on renvoie MUR_SOLIDE :
  *        les autres modules n'ont jamais a tester les bords eux-memes.
  */
-TypeCase plateau_get(Plateau *p, int l, int c) {
+TypeCase plateau_get(const Plateau *p, int l, int c) {
     TypeCase res;
 
     res = MUR_SOLIDE;
