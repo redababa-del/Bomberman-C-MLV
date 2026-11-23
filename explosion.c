@@ -60,7 +60,7 @@ void explosions_maj(Explosion explosions[]){
     int i;
     for (i = 0; i < MAX_EXPLOSIONS; i++) {
         if (explosions[i].actif && temps_ecoule_ms(explosions[i].instant_debut_ms) >= DUREE_EXPLOSION_MS)
-            explosions.[i].actif = 0;
+            explosions[i].actif = 0;
     }
 }
 
@@ -82,3 +82,4 @@ void explosions_decaler(Explosion explosions[], long duree_ms){
             explosions[i].instant_debut_ms += duree_ms;
     }
 }
+
