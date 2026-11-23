@@ -5,7 +5,6 @@
 /* Ajoute flamme en pos. Renvoie 1 si ajoutee, 0 si plein */
 static int explosion_ajouter(Explosion explosions[], int ligne, int colonne){
     int i;
-
     for (i = 0; i < MAX_EXPLOSIONS; i++) {
         if (!explosions[i].actif) {
             explosions[i].ligne = ligne;
@@ -43,7 +42,6 @@ static void explosion_propager(Entites *e, Plateau *p, int ligne, int colonne, i
 /* Met tt les explosions du tableau à l'etat inactif */
 void explosions_init(Explosion explosions[]){
     int i;
-
     for (i = 0; i < MAX_EXPLOSIONS; i++)
         explosions[i].actif = 0;
 }
@@ -60,30 +58,25 @@ void explosion_declencher(Entites *e, Plateau *p, int ligne, int colonne, int po
 /* Desactive les explosions dont la duree d'affichage est ecoulee. */
 void explosions_maj(Explosion explosions[]){
     int i;
-
     for (i = 0; i < MAX_EXPLOSIONS; i++) {
-        if (explosions[i].actif
-            && temps_ecoule_ms(explosions[i].instant_debut_ms) >= DUREE_EXPLOSION_MS)
-            explosions[i].actif = 0;
+        if (explosions[i].actif && temps_ecoule_ms(explosions[i].instant_debut_ms) >= DUREE_EXPLOSION_MS)
+            explosions.[i].actif = 0;
     }
 }
 
 /* Renvoie 1 si y a une explosion active a la pos, 0 sinon */
 int explosion_presente(const Explosion explosions[], int ligne, int colonne){
     int i;
-
     for (i = 0; i < MAX_EXPLOSIONS; i++) {
-        if (explosions[i].actif && explosions[i].ligne == ligne
-            && explosions[i].colonne == colonne)
+        if (explosions[i].actif && explosions[i].ligne == ligne && explosions[i].colonne == colonne)
             return 1;
     }
     return 0;
 }
 
-/* Ajoute 'duree_ms' à l'instant de début de chaque explosion active. */
+/* Ajoute 'duree_ms' à l'instant de début de chaque explosion active */
 void explosions_decaler(Explosion explosions[], long duree_ms){
     int i;
-
     for (i = 0; i < MAX_EXPLOSIONS; i++) {
         if (explosions[i].actif)
             explosions[i].instant_debut_ms += duree_ms;
