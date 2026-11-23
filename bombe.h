@@ -1,9 +1,9 @@
 #ifndef BOMBE_H
 #define BOMBE_H
-/* le fichier contient les fonctions des bombes */
 
 #include "types.h"
 #include "plateau.h"
+
 
 /* Met tt les bombes inactif. */
 void bombes_init(Bombe bombes[]);
