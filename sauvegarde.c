@@ -95,7 +95,7 @@ int sauvegarde_ecrire(int slot, Plateau *p, Entites *e, int niveau, long temps_e
             }
             fprintf(fichier, "%d\n", nb_bombes);
 
-            maintenant = temps_reel_ms();
+            maintenant = temps_maintenant_ms();
             for (i = 0; i < MAX_BOMBES; i++) {
                 if (e->bombes[i].actif != 0) {
                     temps_restant = DELAI_BOMBE_MS - (maintenant - e->bombes[i].instant_pose_ms);
@@ -232,7 +232,7 @@ int sauvegarde_charger(int slot, Plateau *p, Entites *e, int *niveau, long *temp
             }
 
             if (valide) {
-                maintenant = temps_reel_ms();
+                maintenant = temps_maintenant_ms();
                 for (i = 0; i < nb_bombes && valide; i++) {
                     if (fscanf(fichier, "%d %d %ld %d", &b_ligne, &b_colonne, &b_temps_restant, &b_portee) != 4
                         || !plateau_dans_limites(p, b_ligne, b_colonne)

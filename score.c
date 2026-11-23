@@ -1,12 +1,13 @@
 #include <stdio.h>
+#include <string.h>
 #include "score.h"
 
 /* ---------- Calcul du score ---------- */
 
 /**
- * @brief Points de rapidite d'un niveau : 5 points par seconde gagnee sur
- *        120 secondes, jamais negatifs (rester des heures ne rapporte rien).
- * @param duree_ms temps de JEU passe sur le niveau (hors pauses).
+- @brief Points de rapidite d'un niveau : 5 points par seconde gagnee sur
+-        120 secondes, jamais negatifs (rester des heures ne rapporte rien).
+- @param duree_ms temps de JEU passe sur le niveau (hors pauses).
  */
 int score_points_rapidite(long duree_ms) {
     long secondes;
@@ -46,9 +47,9 @@ void classement_init(Classement *c) {
 }
 
 /**
- * @brief Recopie un nom caractere par caractere (jamais plus de NOM_MAX - 1).
- *        Les espaces deviennent '_' pour que fscanf relise le nom en un mot.
- *        Un nom vide devient "Joueur".
+- @brief Recopie un nom caractere par caractere (jamais plus de NOM_MAX - 1).
+-        Les espaces deviennent '_' pour que fscanf relise le nom en un mot.
+-        Un nom vide devient "Joueur".
  */
 void copier_nom(char *dest, char *src) {
     char *defaut = "Joueur";
@@ -76,8 +77,8 @@ void copier_entree(Entree *dest, Entree *src) {
 }
 
 /**
- * @brief 1 si la valeur a est meilleure ou egale a la valeur b.
- *        Scores : plus grand = meilleur. Temps : plus petit = meilleur.
+- @brief 1 si la valeur a est meilleure ou egale a la valeur b.
+-        Scores : plus grand = meilleur. Temps : plus petit = meilleur.
  */
 int est_meilleur_ou_egal(int a, int b, int plus_grand_meilleur) {
     int res;
@@ -91,16 +92,42 @@ int est_meilleur_ou_egal(int a, int b, int plus_grand_meilleur) {
 }
 
 /**
- * @brief Insere (nom, valeur) a sa place dans le classement. A egalite, le
- *        nouveau passe apres les anciens. Si le classement est plein, la
- *        derniere ligne disparait.
- * @return le rang (0 = premier) ou -1 si la valeur n'entre pas dans le top.
+- @brief Insere (nom, valeur) a sa place dans le classement.
+-        Si le joueur est deja present, on ne garde que son meilleur score.
+- @return le rang (0 = premier) ou -1 si la valeur n'entre pas dans le top.
  */
 int classement_inserer(Classement *c, char *nom, int valeur,
                        int plus_grand_meilleur) {
+    char nom_propre[NOM_MAX];
+    int pos_existante;
     int rang;
     int i;
 
+    copier_nom(nom_propre, nom);
+
+    /* 1. Chercher si le joueur existe deja dans le classement */
+    pos_existante = -1;
+    for (i = 0; i < c->nb; i++) {
+        if (strcmp(c->liste[i].nom, nom_propre) == 0) {
+            pos_existante = i;
+            break;
+        }
+    }
+
+    if (pos_existante != -1) {
+        /* Ancien score meilleur ou egal : on ne change rien */
+        if (est_meilleur_ou_egal(c->liste[pos_existante].valeur, valeur,
+                                 plus_grand_meilleur)) {
+            return -1;
+        }
+        /* Nouveau score meilleur : on supprime l'ancienne entree */
+        for (i = pos_existante; i < c->nb - 1; i++) {
+            copier_entree(&c->liste[i], &c->liste[i + 1]);
+        }
+        c->nb--;
+    }
+
+    /* 2. Insertion triee classique */
     rang = 0;
     while (rang < c->nb
            && est_meilleur_ou_egal(c->liste[rang].valeur, valeur,
@@ -116,15 +143,15 @@ int classement_inserer(Classement *c, char *nom, int valeur,
         for (i = c->nb - 1; i > rang; i--) {
             copier_entree(&c->liste[i], &c->liste[i - 1]);
         }
-        copier_nom(c->liste[rang].nom, nom);
+        copier_nom(c->liste[rang].nom, nom_propre);
         c->liste[rang].valeur = valeur;
     }
     return rang;
 }
 
 /**
- * @brief Ecrit le classement : une ligne "nom valeur" par entree.
- * @return 1 si OK, 0 si le fichier n'a pas pu etre ouvert.
+- @brief Ecrit le classement : une ligne "nom valeur" par entree.
+- @return 1 si OK, 0 si le fichier n'a pas pu etre ouvert.
  */
 int classement_sauver(Classement *c, char *nom_fichier) {
     FILE *fichier;
@@ -144,11 +171,11 @@ int classement_sauver(Classement *c, char *nom_fichier) {
 }
 
 /**
- * @brief Lit le classement. Fichier absent : on le cree (vide), classement
- *        vide, pas de plantage. Ligne invalide ou tronquee : on s'arrete
- *        et on garde les lignes valides deja lues. Les lignes sont reinserees
- *        une par une : le classement est donc toujours trie.
- * @return 1 si OK, 0 si le fichier absent n'a pas pu etre cree.
+- @brief Lit le classement. Fichier absent : on le cree (vide), classement
+-        vide, pas de plantage. Ligne invalide ou tronquee : on s'arrete
+-        et on garde les lignes valides deja lues. Les lignes sont reinserees
+-        une par une : le classement est donc toujours trie.
+- @return 1 si OK, 0 si le fichier absent n'a pas pu etre cree.
  */
 int classement_charger(Classement *c, char *nom_fichier,
                        int plus_grand_meilleur) {

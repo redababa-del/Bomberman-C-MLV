@@ -5,7 +5,7 @@ LDLIBS = -lMLV
 .SILENT:
 
 # Cible principale pour générer le jeu complet
-jeu_bomberman: main.o plateau.o niveau.o temps.o bonus.o score.o
+jeu_bomberman: main.o plateau.o niveau.o temps.o bonus.o score.o menu.o joueur.o bombe.o explosion.o sauvegarde.o
 	$(CC) -o $@ $^ $(LDLIBS)
 
 # Règle générique pour compiler chaque .c en .o
