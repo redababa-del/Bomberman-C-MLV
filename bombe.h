@@ -23,4 +23,5 @@ void bombes_maj(Entites *e, Plateau *p);
 /* Ajoute 'duree_ms' a l'instant de pose de chaque bombe active (pour que la pause ne fasse pas avancer les compteurs) */
 void bombes_decaler(Bombe bombes[], long duree_ms);
 
+
 #endif
