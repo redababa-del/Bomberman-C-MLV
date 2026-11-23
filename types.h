@@ -30,10 +30,8 @@
 
 typedef enum{
     DIR_AUCUNE,
-    DIR_HAUT,
-    DIR_BAS,
-    DIR_GAUCHE,
-    DIR_DROITE
+    DIR_HAUT, DIR_BAS,
+    DIR_GAUCHE, DIR_DROITE
 }Direction;
 
 typedef enum{
