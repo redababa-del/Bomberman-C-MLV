@@ -3,10 +3,8 @@
 #include "explosion.h"
 
 /* Renvoie l'indice d'un emplacement libre du tableau, ou -1 s'il est plein */
-static int bombe_emplacement_libre(const Bombe bombes[])
-{
+static int bombe_emplacement_libre(const Bombe bombes[]){
     int i;
-
     for (i = 0; i < MAX_BOMBES; i++) {
         if (!bombes[i].actif)
             return i;
@@ -17,7 +15,6 @@ static int bombe_emplacement_libre(const Bombe bombes[])
 /* Met toutes les bombes du tableau à l'état inactif. */
 void bombes_init(Bombe bombes[]){
     int i;
-
     for (i = 0; i < MAX_BOMBES; i++)
         bombes[i].actif = 0;
 }
@@ -73,7 +70,6 @@ int bombe_poser(Entites *e, const Plateau *p){
 /* Fait exploser les bombes dont le délai est ecoule. */
 void bombes_maj(Entites *e, Plateau *p){
     int i;
-
     for (i = 0; i < MAX_BOMBES; i++) {
         if (e->bombes[i].actif
             && temps_ecoule_ms(e->bombes[i].instant_pose_ms) >= DELAI_BOMBE_MS) {
@@ -87,7 +83,6 @@ void bombes_maj(Entites *e, Plateau *p){
 /* Ajoute 'duree_ms' à l'instant de pose de chaque bombe active. */
 void bombes_decaler(Bombe bombes[], long duree_ms){
     int i;
-
     for (i = 0; i < MAX_BOMBES; i++) {
         if (bombes[i].actif)
             bombes[i].instant_pose_ms += duree_ms;
