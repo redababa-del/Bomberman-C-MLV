@@ -16,7 +16,7 @@ static void delta_direction(Direction d, int *dligne, int *dcolonne){
         *dcolonne = 1;
 }
 
-/* Initialise le joueur a la position donnee avec les valeurs par defaut */
+/* Initialise le joueur a la position donnée*/
 void joueur_init(Joueur *j, int ligne, int colonne){
     j->ligne = ligne;
     j->colonne = colonne;
@@ -97,8 +97,7 @@ void joueur_maj(Entites *e, const Plateau *p){
     }
 }
 
-/* Marque le joueur comme mort */
-void joueur_tuer(Joueur *j)
-{
+/* Marquer le joueur comme mort */
+void joueur_tuer(Joueur *j){
     j->vivant = 0;
 }
