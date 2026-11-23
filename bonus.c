@@ -1,6 +1,13 @@
 #include <stdlib.h>
 #include "bonus.h"
 
+/* Met ts les bonus du tableau à l'état inactif. */
+void bonus_init(Bonus bonus[]){
+    int i;
+    for (i = 0; i < MAX_BONUS; i++)
+        bonus[i].actif = 0;
+}
+
 /* Applique l'effet d'un bonus sur joueur, en respectant les limites. */
 static void appliquer_bonus(Joueur *j, TypeBonus type){
     if (type == BONUS_BOMBE && j->bombes_max < BOMBES_MAX) {
@@ -12,13 +19,6 @@ static void appliquer_bonus(Joueur *j, TypeBonus type){
         if (j->delai_pas_ms < DELAI_PAS_MIN_MS)
             j->delai_pas_ms = DELAI_PAS_MIN_MS;
     }
-}
-
-/* Met ts les bonus du tableau à l'état inactif. */
-void bonus_init(Bonus bonus[]){
-    int i;
-    for (i = 0; i < MAX_BONUS; i++)
-        bonus[i].actif = 0;
 }
 
 /* Tire au sort si un bonus apparaît à la position donnée et le cre. */
