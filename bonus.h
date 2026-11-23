@@ -6,8 +6,7 @@
 /* Met tous les bonus du tableau à l'état inactif. */
 void bonus_init(Bonus bonus[]);
 
-/* Tire au sort (1 chance sur PROBA_BONUS) si un bonus apparaît à la position
-   donnée, et dans ce cas crée un bonus de type aléatoire. */
+/* Tire au sort (1 chance sur PROBA_BONUS) si un bonus apparaît à la position donnée, et dans ce cas le type est aléatoire. */
 void bonus_tirer(Bonus bonus[], int ligne, int colonne);
 
 /* Renvoie le type du bonus actif à la position donnée, ou BONUS_AUCUN. */
