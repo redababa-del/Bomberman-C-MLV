@@ -1,6 +1,7 @@
 #include <time.h>
 #include "temps.h"
 
+
 /* Renvoie le temps courant en ms (horloge systeme) */
 long temps_maintenant_ms(){
     struct timespec t;
@@ -9,7 +10,7 @@ long temps_maintenant_ms(){
     return t.tv_sec * 1000L + t.tv_nsec / 1000000L;
 }
 
-/* Renvoie le nb de ms écoulees depuis l'instant 'debut'. */
+/* Renvoie le temps écoulees(ms) depuis l'instant 'debut'. */
 long temps_ecoule_ms(long debut){
     return temps_maintenant_ms() - debut;
 }
