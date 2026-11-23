@@ -1,11 +1,9 @@
 #ifndef JOUEUR_H
 #define JOUEUR_H
-/* le fichier contient les fonctions du joueur */
 
 #include "types.h"
 #include "plateau.h"
 #include <MLV/MLV_all.h>
-
 
 
 /* met le joueur a pos depart (tt valeurs par default) */
@@ -28,7 +26,6 @@ void joueur_maj(Entites *e, const Plateau *p);
 
 /* marque le j comme mort */
 void joueur_tuer(Joueur *j);
-
 
 
 #endif
