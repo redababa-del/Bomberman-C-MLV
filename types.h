@@ -1,7 +1,5 @@
 #ifndef TYPES_H
 #define TYPES_H
-/* le fichier contient tt les types et macros */
-
 
 /* les Bombes */
 #define DELAI_BOMBE_MS        2000
@@ -51,6 +49,8 @@ typedef enum{
     RES_PAUSE,
     RES_QUITTER
 }ResultatPartie;
+
+
 
 typedef struct{
     int haut;
