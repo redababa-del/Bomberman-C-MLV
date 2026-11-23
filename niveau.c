@@ -2,8 +2,8 @@
 #include "niveau.h"
 
 #define NB_ESSAIS_MAX    100  /* regenerations maximales avant abandon */
-#define PROBA_MIN         40  /* % de murs destructibles au niveau 2 */
-#define PROBA_MAX         60  /* plafond */
+#define PROBA_MIN         25  /* % de murs destructibles au niveau 2 */
+#define PROBA_MAX         40  /* plafond */
 #define PROBA_PAR_NIVEAU   5  /* +5 % par niveau supplementaire */
 
 /* ---------- Niveau 1 ---------- */
@@ -277,4 +277,5 @@ int niveau_charger(Plateau *p, int numero, Position *depart) {
         }
     }
     return ok;
+
 }
