@@ -1,17 +1,19 @@
 CC = gcc
-CFLAGS = -W -Wall -std=c89 -pedantic -D_POSIX_C_SOURCE=199309L
-LDLIBS = -lMLV
+CFLAGS = -Wall -Wextra -g $(shell pkg-config --cflags MLV)
+LDFLAGS = $(shell pkg-config --libs MLV)
 
-.SILENT:
+EXEC = jeu_bomberman
+OBJ = main.o jeu.o affichage.o plateau.o niveau.o temps.o joueur.o bombe.o explosion.o bonus.o score.o menu.o sauvegarde.o
 
-# Cible principale pour générer le jeu complet
-jeu_bomberman: main.o plateau.o niveau.o temps.o bonus.o score.o menu.o joueur.o bombe.o explosion.o sauvegarde.o
-	$(CC) -o $@ $^ $(LDLIBS)
+.PHONY: all clean
 
-# Règle générique pour compiler chaque .c en .o
+all: $(EXEC)
+
+$(EXEC): $(OBJ)
+	$(CC) -o $@ $^ $(LDFLAGS)
+
 %.o: %.c
-	$(CC) $(CFLAGS) -c $<
+	$(CC) $(CFLAGS) -c $< -o $@
 
-# Nettoyage des fichiers compilés
 clean:
-	rm -f *.o jeu_bomberman test_a
+	rm -f $(OBJ) $(EXEC)
