@@ -93,11 +93,6 @@ static void dessiner_bonus_3d(TypeBonus tb, int cx, int cy) {
     const char *lettre;
 
     rayon = TAILLE_CASE / 4;
-    c_haut = MLV_COLOR_CYAN;
-    c_fond = MLV_rgba(0, 125, 155, 255);
-    c_texte = MLV_COLOR_BLACK;
-    lettre = "B";
-
     if (tb == BONUS_FLAMME) {
         c_haut = MLV_rgba(235, 55, 55, 255);
         c_fond = MLV_rgba(145, 25, 25, 255);
@@ -108,6 +103,11 @@ static void dessiner_bonus_3d(TypeBonus tb, int cx, int cy) {
         c_fond = MLV_rgba(165, 135, 15, 255);
         c_texte = MLV_COLOR_BLACK;
         lettre = "P";
+    } else {
+        c_haut = MLV_COLOR_CYAN;
+        c_fond = MLV_rgba(0, 125, 155, 255);
+        c_texte = MLV_COLOR_BLACK;
+        lettre = "B";
     }
 
     MLV_draw_filled_ellipse(cx, cy + 16, rayon - 2, 7, MLV_rgba(0, 0, 0, 90));
@@ -134,6 +134,12 @@ static void dessiner_bombe_3d(int cx, int cy) {
     MLV_draw_filled_circle(cx + 11, cy - rayon - 13, 3, MLV_COLOR_YELLOW);
 }
 
+static void dessiner_explosion_3d(int x, int y) {
+    MLV_draw_filled_rectangle(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4, MLV_rgba(230, 70, 20, 220));
+    MLV_draw_filled_rectangle(x + 8, y + 8, TAILLE_CASE - 16, TAILLE_CASE - 16, MLV_COLOR_ORANGE);
+    MLV_draw_filled_rectangle(x + 18, y + 18, TAILLE_CASE - 36, TAILLE_CASE - 36, MLV_COLOR_YELLOW);
+}
+
 static void dessiner_joueur_3d(int cx, int cy) {
     int rayon;
 
@@ -150,12 +156,35 @@ static void dessiner_joueur_3d(int cx, int cy) {
     MLV_draw_circle(cx, cy - 2, rayon, MLV_COLOR_WHITE);
 }
 
+static void dessiner_hud(int largeur_plateau, const Entites *e, int niveau, long temps_ms) {
+    int total_s;
+    int min;
+    int sec;
+    char hud[160];
+
+    total_s = (int)(temps_ms / 1000);
+    if (total_s < 0) {
+        total_s = 0;
+    }
+    min = total_s / 60;
+    sec = total_s % 60;
+
+    sprintf(hud, "Niveau %d | Temps: %02d:%02d | Score: %d | Bombes: %d | Portee: %d | [ECHAP] Pause",
+            niveau, min, sec, e->joueur.score, e->joueur.bombes_max, e->joueur.portee);
+    MLV_draw_filled_rectangle(0, 0, largeur_plateau, 26, MLV_rgba(12, 18, 32, 215));
+    MLV_draw_line(0, 26, largeur_plateau, 26, MLV_COLOR_GOLD);
+    MLV_draw_text(10, 6, hud, MLV_COLOR_GOLD);
+}
+
 void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms) {
-    int l, c, x, y, cx, cy;
-    int total_s, min, sec;
+    int l;
+    int c;
+    int x;
+    int y;
+    int cx;
+    int cy;
     TypeCase t;
     TypeBonus tb;
-    char hud[160];
 
     MLV_clear_window(MLV_COLOR_BLACK);
 
@@ -185,42 +214,36 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
             }
 
             if (explosion_presente(e->explosions, l, c)) {
-                MLV_draw_filled_rectangle(x + 2, y + 2, TAILLE_CASE - 4, TAILLE_CASE - 4, MLV_rgba(230, 70, 20, 220));
-                MLV_draw_filled_rectangle(x + 8, y + 8, TAILLE_CASE - 16, TAILLE_CASE - 16, MLV_COLOR_ORANGE);
-                MLV_draw_filled_rectangle(x + 18, y + 18, TAILLE_CASE - 36, TAILLE_CASE - 36, MLV_COLOR_YELLOW);
+                dessiner_explosion_3d(x, y);
             }
         }
     }
 
     if (e->joueur.vivant) {
-        cx = e->joueur.colonne * TAILLE_CASE + TAILLE_CASE / 2;
-        cy = e->joueur.ligne * TAILLE_CASE + TAILLE_CASE / 2;
+        cx = (int)e->joueur.x;
+        cy = (int)e->joueur.y;
         dessiner_joueur_3d(cx, cy);
     }
 
-    total_s = (int)(temps_ms / 1000);
-    if (total_s < 0) {
-        total_s = 0;
-    }
-    min = total_s / 60;
-    sec = total_s % 60;
-
-    sprintf(hud, "Niveau %d | Temps: %02d:%02d | Score: %d | Bombes: %d | Portee: %d | [ECHAP] Pause",
-            niveau, min, sec, e->joueur.score, e->joueur.bombes_max, e->joueur.portee);
-    MLV_draw_filled_rectangle(0, 0, p->colonnes * TAILLE_CASE, 26, MLV_rgba(12, 18, 32, 215));
-    MLV_draw_line(0, 26, p->colonnes * TAILLE_CASE, 26, MLV_COLOR_GOLD);
-    MLV_draw_text(10, 6, hud, MLV_COLOR_GOLD);
-
+    dessiner_hud(p->colonnes * TAILLE_CASE, e, niveau, temps_ms);
     MLV_actualise_window();
 }
 
 void affichage_meilleurs_scores(int largeur, int hauteur) {
-    Classement cl_scores, cl_temps;
+    Classement cl_scores;
+    Classement cl_temps;
     char fichier_scores[] = FICHIER_SCORES;
     char fichier_temps[] = FICHIER_TEMPS;
     char ligne[80];
-    int i, cx, cy, col_gauche, col_droite, larg_carte, haut_carte;
-    int sec, dix;
+    int i;
+    int cx;
+    int cy;
+    int col_gauche;
+    int col_droite;
+    int larg_carte;
+    int haut_carte;
+    int sec;
+    int dix;
     MLV_Image *fond;
 
     classement_init(&cl_scores);

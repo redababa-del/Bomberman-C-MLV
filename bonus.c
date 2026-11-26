@@ -1,28 +1,28 @@
 #include <stdlib.h>
 #include "bonus.h"
 
-/* Met ts les bonus du tableau à l'état inactif. */
-void bonus_init(Bonus bonus[]){
+/* Met ts les bonus du tableau a l'etat inactif. */
+void bonus_init(Bonus bonus[]) {
     int i;
     for (i = 0; i < MAX_BONUS; i++)
         bonus[i].actif = 0;
 }
 
 /* Applique l'effet d'un bonus sur joueur, en respectant les limites. */
-static void appliquer_bonus(Joueur *j, TypeBonus type){
+static void appliquer_bonus(Joueur *j, TypeBonus type) {
     if (type == BONUS_BOMBE && j->bombes_max < BOMBES_MAX) {
         j->bombes_max++;
     } else if (type == BONUS_FLAMME && j->portee < PORTEE_MAX) {
         j->portee++;
     } else if (type == BONUS_PATINS) {
-        j->delai_pas_ms -= PAS_PATINS_MS;
-        if (j->delai_pas_ms < DELAI_PAS_MIN_MS)
-            j->delai_pas_ms = DELAI_PAS_MIN_MS;
+        j->vitesse += GAIN_VITESSE_PATINS;
+        if (j->vitesse > VITESSE_MAX)
+            j->vitesse = VITESSE_MAX;
     }
 }
 
-/* Tire au sort si un bonus apparaît à la position donnée et le cre. */
-void bonus_tirer(Bonus bonus[], int ligne, int colonne){
+/* Tire au sort si un bonus apparait a la position donnee et le cree. */
+void bonus_tirer(Bonus bonus[], int ligne, int colonne) {
     int i;
     if (rand() % PROBA_BONUS != 0)
         return;
@@ -39,7 +39,7 @@ void bonus_tirer(Bonus bonus[], int ligne, int colonne){
 }
 
 /* Renvoie type bonus actif a la position donnee, ou BONUS_AUCUN. */
-TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne){
+TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne) {
     int i;
     for (i = 0; i < MAX_BONUS; i++) {
         if (bonus[i].actif && bonus[i].ligne == ligne
@@ -49,8 +49,8 @@ TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne){
     return BONUS_AUCUN;
 }
 
-/* Si le joueur est sur un bonus actif, l'applique et le desactive (Renvoie 1 si un bonus a été ramassé, 0 sinon ) */
-int bonus_ramasser(Entites *e){
+/* Si le joueur est sur un bonus actif, l'applique et le desactive (Renvoie 1 si un bonus a ete ramasse, 0 sinon) */
+int bonus_ramasser(Entites *e) {
     int i;
     for (i = 0; i < MAX_BONUS; i++) {
         if (e->bonus[i].actif && e->bonus[i].ligne == e->joueur.ligne

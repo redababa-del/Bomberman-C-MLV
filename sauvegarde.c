@@ -3,9 +3,6 @@
 #include "sauvegarde.h"
 #include "temps.h"
 
-
-
-
 /*
   Fonction interne (static) : copie le chemin du fichier correspondant au slot.
   Retour : 1 si le numero de slot est valide (1 a 4), 0 sinon.
@@ -33,8 +30,6 @@ static int construire_chemin_slot(int slot, char *chemin) {
   Retour : 1 si le fichier existe et s'ouvre en lecture, 0 sinon.
  */
 int sauvegarde_existe(int slot) {
-    /*prépare une boîte de 32 caractères pour stocker le chemin,
-     ex : "saves/slot1.txt" */
     char chemin[32];
     FILE *fichier;
     int existe;
@@ -49,9 +44,6 @@ int sauvegarde_existe(int slot) {
     }
     return existe;
 }
-
-
-
 
 int sauvegarde_ecrire(int slot, Plateau *p, Entites *e, int niveau, long temps_ecoule_ms) {
     int ok, l, c, i;
@@ -128,8 +120,6 @@ int sauvegarde_ecrire(int slot, Plateau *p, Entites *e, int niveau, long temps_e
     return ok;
 }
 
-
-
 int sauvegarde_charger(int slot, Plateau *p, Entites *e, int *niveau, long *temps_ecoule_ms) {
     int valide, i, l, c, ch;
     int niv_lu, score_lu, lignes, colonnes;
@@ -178,12 +168,15 @@ int sauvegarde_charger(int slot, Plateau *p, Entites *e, int *niveau, long *temp
                     e->joueur.score = score_lu;
                     e->joueur.ligne = j_ligne;
                     e->joueur.colonne = j_colonne;
+                    e->joueur.x = j_colonne * TAILLE_CASE + TAILLE_CASE / 2.0;
+                    e->joueur.y = j_ligne * TAILLE_CASE + TAILLE_CASE / 2.0;
+                    e->joueur.vitesse = VITESSE_DEPART;
                     e->joueur.portee = j_portee;
                     e->joueur.bombes_max = j_bombes_max;
                     e->joueur.vivant = 1;
                     e->joueur.direction = DIR_AUCUNE;
-                    e->joueur.delai_pas_ms = DELAI_PAS_DEPART_MS;
-                    e->joueur.dernier_pas_ms = 0;
+                    e->joueur.ligne_bombe = -1;
+                    e->joueur.colonne_bombe = -1;
 
                     for (i = 0; i < MAX_BOMBES; i++) {
                         e->bombes[i].actif = 0;
