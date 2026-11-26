@@ -16,9 +16,12 @@ static void delta_direction(Direction d, int *dligne, int *dcolonne) {
     }
 }
 
-/* Renvoie 1 si la hitbox actuelle du joueur chevauche la case (l, c) */
+/* Renvoie 1 si la hitbox actuelle du joueur chevauche la case (l, c), 0 sinon */
 static int hitbox_touche_case(double x, double y, int l, int c) {
-    int c_min, c_max, l_min, l_max;
+    int c_min;
+    int c_max;
+    int l_min;
+    int l_max;
 
     c_min = (int)((x - DEMI_JOUEUR) / TAILLE_CASE);
     c_max = (int)((x + DEMI_JOUEUR) / TAILLE_CASE);
@@ -28,54 +31,54 @@ static int hitbox_touche_case(double x, double y, int l, int c) {
     return (l >= l_min && l <= l_max && c >= c_min && c <= c_max);
 }
 
-/* Renvoie 1 si la case (l, c) bloque le deplacement du joueur */
+/* Renvoie 1 si la case (l, c) bloque le deplacement du joueur, 0 sinon */
 static int case_bloquante(const Entites *e, const Plateau *p, int l, int c) {
+    int bloque;
     TypeCase t;
 
+    bloque = 0;
     if (l < 0 || l >= p->lignes || c < 0 || c >= p->colonnes) {
-        return 1;
-    }
-    t = plateau_get(p, l, c);
-    if (t == MUR_SOLIDE || t == MUR_DESTRUCTIBLE) {
-        return 1;
-    }
-    if (bombe_presente(e->bombes, l, c)) {
-        /* Permet de quitter une bombe qu'on vient de poser sous ses pieds */
-        if (hitbox_touche_case(e->joueur.x, e->joueur.y, l, c)) {
-            return 0;
+        bloque = 1;
+    } else {
+        t = plateau_get(p, l, c);
+        if (t == MUR_SOLIDE || t == MUR_DESTRUCTIBLE) {
+            bloque = 1;
+        } else if (bombe_presente(e->bombes, l, c)) {
+            if (!hitbox_touche_case(e->joueur.x, e->joueur.y, l, c)) {
+                bloque = 1;
+            }
         }
-        return 1;
     }
-    return 0;
+    return bloque;
 }
 
-/* Renvoie 1 si le point en pixels (px, py) tombe dans une case bloquante */
+/* Renvoie 1 si le point en pixels (px, py) tombe dans une case bloquante, 0 sinon */
 static int point_bloquant(const Entites *e, const Plateau *p, double px, double py) {
-    int l, c;
+    int bloque;
+    int l;
+    int c;
 
-    if (px < 0.0 || py < 0.0) {
-        return 1;
+    bloque = 1;
+    if (px >= 0.0 && py >= 0.0) {
+        c = (int)(px / TAILLE_CASE);
+        l = (int)(py / TAILLE_CASE);
+        bloque = case_bloquante(e, p, l, c);
     }
-    c = (int)(px / TAILLE_CASE);
-    l = (int)(py / TAILLE_CASE);
-    return case_bloquante(e, p, l, c);
+    return bloque;
 }
 
-/* Renvoie 1 si les 4 coins de la hitbox en (nx, ny) sont libres */
+/* Renvoie 1 si les 4 coins de la hitbox en (nx, ny) sont libres, 0 sinon */
 static int position_valide(const Entites *e, const Plateau *p, double nx, double ny) {
-    if (point_bloquant(e, p, nx - DEMI_JOUEUR, ny - DEMI_JOUEUR)) {
-        return 0;
+    int valide;
+
+    valide = 1;
+    if (point_bloquant(e, p, nx - DEMI_JOUEUR, ny - DEMI_JOUEUR)
+        || point_bloquant(e, p, nx + DEMI_JOUEUR, ny - DEMI_JOUEUR)
+        || point_bloquant(e, p, nx - DEMI_JOUEUR, ny + DEMI_JOUEUR)
+        || point_bloquant(e, p, nx + DEMI_JOUEUR, ny + DEMI_JOUEUR)) {
+        valide = 0;
     }
-    if (point_bloquant(e, p, nx + DEMI_JOUEUR, ny - DEMI_JOUEUR)) {
-        return 0;
-    }
-    if (point_bloquant(e, p, nx - DEMI_JOUEUR, ny + DEMI_JOUEUR)) {
-        return 0;
-    }
-    if (point_bloquant(e, p, nx + DEMI_JOUEUR, ny + DEMI_JOUEUR)) {
-        return 0;
-    }
-    return 1;
+    return valide;
 }
 
 /* Initialise le joueur au centre de la case donnee */
@@ -120,22 +123,22 @@ void touches_maj(Touches *t, MLV_Keyboard_button touche, MLV_Button_state etat) 
 
 /* Renvoie la direction voulue (priorite : haut, bas, gauche, droite) */
 Direction joueur_direction_voulue(const Touches *t) {
+    Direction dir;
+
+    dir = DIR_AUCUNE;
     if (t->haut) {
-        return DIR_HAUT;
+        dir = DIR_HAUT;
+    } else if (t->bas) {
+        dir = DIR_BAS;
+    } else if (t->gauche) {
+        dir = DIR_GAUCHE;
+    } else if (t->droite) {
+        dir = DIR_DROITE;
     }
-    if (t->bas) {
-        return DIR_BAS;
-    }
-    if (t->gauche) {
-        return DIR_GAUCHE;
-    }
-    if (t->droite) {
-        return DIR_DROITE;
-    }
-    return DIR_AUCUNE;
+    return dir;
 }
 
-/* Renvoie 1 si le joueur peut entrer dans la case (ligne, colonne) */
+/* Renvoie 1 si le joueur peut entrer dans la case (ligne, colonne), 0 sinon */
 int joueur_peut_aller(const Entites *e, const Plateau *p, int ligne, int colonne) {
     return !case_bloquante(e, p, ligne, colonne);
 }
@@ -144,58 +147,68 @@ int joueur_peut_aller(const Entites *e, const Plateau *p, int ligne, int colonne
 void joueur_maj(Entites *e, const Plateau *p) {
     Joueur *j;
     Direction dir;
-    int dligne, dcolonne, pas, i;
-    int gauche_bloque, droite_bloque, haut_bloque, bas_bloque;
-    double sx, sy, nx, ny;
+    int dligne;
+    int dcolonne;
+    int pas;
+    int i;
+    int continuer;
+    int gauche_bloque;
+    int droite_bloque;
+    int haut_bloque;
+    int bas_bloque;
+    double sx;
+    double sy;
+    double nx;
+    double ny;
 
     j = &e->joueur;
     dir = joueur_direction_voulue(&e->touches);
 
-    if (!j->vivant || dir == DIR_AUCUNE) {
-        return;
-    }
+    if (j->vivant && dir != DIR_AUCUNE) {
+        j->direction = dir;
+        delta_direction(dir, &dligne, &dcolonne);
+        sx = (double)dcolonne;
+        sy = (double)dligne;
+        pas = (int)j->vitesse;
+        continuer = 1;
+        i = 0;
 
-    j->direction = dir;
-    delta_direction(dir, &dligne, &dcolonne);
-    sx = (double)dcolonne;
-    sy = (double)dligne;
-    pas = (int)j->vitesse;
+        while (i < pas && continuer) {
+            nx = j->x + sx;
+            ny = j->y + sy;
 
-    for (i = 0; i < pas; i++) {
-        nx = j->x + sx;
-        ny = j->y + sy;
-
-        if (position_valide(e, p, nx, ny)) {
-            j->x = nx;
-            j->y = ny;
-        } else if (sy != 0.0) {
-            /* Deplacement vertical bloque : glissement horizontal dans l'angle */
-            gauche_bloque = point_bloquant(e, p, j->x - DEMI_JOUEUR, ny + sy * DEMI_JOUEUR);
-            droite_bloque = point_bloquant(e, p, j->x + DEMI_JOUEUR, ny + sy * DEMI_JOUEUR);
-            if (gauche_bloque && !droite_bloque && position_valide(e, p, j->x + 1.0, j->y)) {
-                j->x += 1.0;
-            } else if (droite_bloque && !gauche_bloque && position_valide(e, p, j->x - 1.0, j->y)) {
-                j->x -= 1.0;
+            if (position_valide(e, p, nx, ny)) {
+                j->x = nx;
+                j->y = ny;
+            } else if (sy != 0.0) {
+                gauche_bloque = point_bloquant(e, p, j->x - DEMI_JOUEUR, ny + sy * DEMI_JOUEUR);
+                droite_bloque = point_bloquant(e, p, j->x + DEMI_JOUEUR, ny + sy * DEMI_JOUEUR);
+                if (gauche_bloque && !droite_bloque && position_valide(e, p, j->x + 1.0, j->y)) {
+                    j->x += 1.0;
+                } else if (droite_bloque && !gauche_bloque && position_valide(e, p, j->x - 1.0, j->y)) {
+                    j->x -= 1.0;
+                } else {
+                    continuer = 0;
+                }
+            } else if (sx != 0.0) {
+                haut_bloque = point_bloquant(e, p, nx + sx * DEMI_JOUEUR, j->y - DEMI_JOUEUR);
+                bas_bloque = point_bloquant(e, p, nx + sx * DEMI_JOUEUR, j->y + DEMI_JOUEUR);
+                if (haut_bloque && !bas_bloque && position_valide(e, p, j->x, j->y + 1.0)) {
+                    j->y += 1.0;
+                } else if (bas_bloque && !haut_bloque && position_valide(e, p, j->x, j->y - 1.0)) {
+                    j->y -= 1.0;
+                } else {
+                    continuer = 0;
+                }
             } else {
-                break;
+                continuer = 0;
             }
-        } else if (sx != 0.0) {
-            /* Deplacement horizontal bloque : glissement vertical dans l'angle */
-            haut_bloque = point_bloquant(e, p, nx + sx * DEMI_JOUEUR, j->y - DEMI_JOUEUR);
-            bas_bloque = point_bloquant(e, p, nx + sx * DEMI_JOUEUR, j->y + DEMI_JOUEUR);
-            if (haut_bloque && !bas_bloque && position_valide(e, p, j->x, j->y + 1.0)) {
-                j->y += 1.0;
-            } else if (bas_bloque && !haut_bloque && position_valide(e, p, j->x, j->y - 1.0)) {
-                j->y -= 1.0;
-            } else {
-                break;
-            }
+            i++;
         }
-    }
 
-    /* Synchronisation de la case courante pour bombes, bonus et explosions */
-    j->colonne = (int)(j->x / TAILLE_CASE);
-    j->ligne = (int)(j->y / TAILLE_CASE);
+        j->colonne = (int)(j->x / TAILLE_CASE);
+        j->ligne = (int)(j->y / TAILLE_CASE);
+    }
 }
 
 /* Marque le joueur comme mort */
