@@ -15,8 +15,8 @@
 #define DUREE_EXPLOSION_MS    500
 
 /* le Deplacement du joueur (en pixels par image a 24 FPS) */
-#define VITESSE_DEPART        8.0
-#define VITESSE_MAX           16.0
+#define VITESSE_DEPART        12.0
+#define VITESSE_MAX           20.0
 #define GAIN_VITESSE_PATINS   2.0
 #define DEMI_JOUEUR           26
 
