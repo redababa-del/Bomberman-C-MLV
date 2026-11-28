@@ -26,14 +26,13 @@ En cas de plusieurs touches, `joueur_direction_voulue` applique la priorité : h
 Les flammes sont stockées dans un tableau séparé et disparaissent après 0,5 seconde. `explosion_presente` permet de détecter si le joueur se trouve sur une case en feu (Les explosions ne déclenchent pas les autres bombes).
 
 ### Bonus
-Lorsqu'un mur destructible est détruit, `bonus_tirer` donne une chance sur trois de faire apparaître un bonus aléatoire :
+Lorsqu'un mur destructible est détruit, `bonus_tirer` (donne 1/3 chance) de faire apparaître un bonus aléatoire :
 - Une bombe supplémentaire.
 - Une case de portée supplémentaire.
 - Des patins pour accélérer les déplacements.
 
-
-bonus_a permet de repérer les bonus sur le plateau. En marchant dessus, bonus_ramasser applique leur effet et les fait disparaître.
-Les bonus ont des limites : 8 bombes maximum, 10 cases de portée et un délai de déplacement minimum de 60 ms, réduit de 15 ms par bonus de patins.
+bonus_a permet de repérer les bonus sur le plateau. En marchant dessus, `bonus_ramasser` applique leur effet et les fait disparaître.
+Les bonus ont des limites : 8 bombes maxumum, 10 cases de portée et un délai de déplacement minimum de 60 ms, réduit de 15 ms par bonus de patins.
 
 
 
