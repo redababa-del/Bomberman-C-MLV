@@ -43,10 +43,10 @@ static void dessiner_bonus(TypeBonus tb, int cx, int cy) {
     } else {
         if (tb == BONUS_PATINS) {
             couleur = MLV_COLOR_YELLOW;
-            lettre = "P";
+            lettre = "V";
         } else {
             couleur = MLV_COLOR_RED;
-            lettre = "F";
+            lettre = "P";
         }
     }
 
