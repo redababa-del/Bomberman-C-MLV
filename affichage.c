@@ -137,7 +137,7 @@ static void dessiner_joueur(int px, int py) {
     rayon = TAILLE_CASE / 3;
     taille = rayon * 2;
 
-    img = MLV_load_image("assets/BOMBER_MAN.png");
+    img = MLV_load_image("assets/BOMBER_MAN.png.png");
     if (img != NULL) {
         MLV_resize_image(img, taille, taille);
         MLV_draw_image(img, px - rayon, py - rayon);
