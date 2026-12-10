@@ -131,10 +131,21 @@ static void dessiner_explosion(MLV_Image *img, int x, int y) {
 
 static void dessiner_joueur(int px, int py) {
     int rayon;
+    int taille;
+    MLV_Image *img;
 
     rayon = TAILLE_CASE / 3;
-    MLV_draw_filled_circle(px, py, rayon, MLV_COLOR_CYAN);
-    MLV_draw_circle(px, py, rayon, MLV_COLOR_WHITE);
+    taille = rayon * 2;
+
+    img = MLV_load_image("assets/BOMBER_MAN.png");
+    if (img != NULL) {
+        MLV_resize_image(img, taille, taille);
+        MLV_draw_image(img, px - rayon, py - rayon);
+        MLV_free_image(img);
+    } else {
+        MLV_draw_filled_circle(px, py, rayon, MLV_COLOR_CYAN);
+        MLV_draw_circle(px, py, rayon, MLV_COLOR_WHITE);
+    }
 }
 
 /* Convertit un entier en texte et l'affiche avec MLV_draw_text a la position (x, y) */
