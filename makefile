@@ -1,3 +1,5 @@
+/* -D_POSIX_C_SOURCE=199309L active les fonctions POSIX de gestion du temps (clock_gettime(), nanosleep()) */
+
 CC = gcc
 CFLAGS = -W -Wall -std=c89 -pedantic -D_POSIX_C_SOURCE=199309L
 CPPFLAGS = -Iincludes
