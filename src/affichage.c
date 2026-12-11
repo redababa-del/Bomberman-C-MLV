@@ -253,7 +253,7 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
         MLV_resize_image(img_flamme, TAILLE_CASE - 12, TAILLE_CASE - 12);
     }
 
-    img_joueur = MLV_load_image("assets/BOMBER_MAN_2.png");
+    img_joueur = MLV_load_image("assets/BOMBER_MAN.png");
     if (img_joueur != NULL) {
         MLV_resize_image(img_joueur, taille_j, taille_j);
     }
