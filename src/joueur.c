@@ -19,10 +19,7 @@ static void delta_direction(Direction d, int *dligne, int *dcolonne) {
 
 /* Renvoie 1 si la hitbox touche la case (l, c), 0 sinon */
 static int hitbox_touche_case(double x, double y, int l, int c) {
-    int c_min;
-    int c_max;
-    int l_min;
-    int l_max;
+    int c_min, int c_max, int l_min, int l_max;
 
     c_min = (int)((x - DEMI_JOUEUR) / TAILLE_CASE);
     c_max = (int)((x + DEMI_JOUEUR) / TAILLE_CASE);
@@ -34,49 +31,39 @@ static int hitbox_touche_case(double x, double y, int l, int c) {
 }
 
 /* Renvoie 1 si la case bloque le deplacement, 0 sinon */
-static int case_bloquante(const Entites *e, const Plateau *p,
-                          int l, int c) {
+static int case_bloquante(const Entites *e, const Plateau *p, int l, int c) {
     TypeCase t;
 
     if (l < 0 || l >= p->lignes ||
         c < 0 || c >= p->colonnes) {
         return 1;
     }
-
     t = plateau_get(p, l, c);
-
     if (t == MUR_SOLIDE || t == MUR_DESTRUCTIBLE) {
         return 1;
     }
-
     if (bombe_presente(e->bombes, l, c)) {
         if (!hitbox_touche_case(e->joueur.x, e->joueur.y, l, c)) {
             return 1;
         }
     }
-
     return 0;
 }
 
 /* Renvoie 1 si le point est dans une case bloquante */
-static int point_bloquant(const Entites *e, const Plateau *p,
-                          double px, double py) {
-    int l;
-    int c;
+static int point_bloquant(const Entites *e, const Plateau *p, double px, double py) {
+    int l, int c;
 
     if (px < 0.0 || py < 0.0) {
         return 1;
     }
-
     c = (int)(px / TAILLE_CASE);
     l = (int)(py / TAILLE_CASE);
-
     return case_bloquante(e, p, l, c);
 }
 
 /* Verifie si les 4 coins de la hitbox sont libres */
-static int position_valide(const Entites *e, const Plateau *p,
-                           double nx, double ny) {
+static int position_valide(const Entites *e, const Plateau *p, double nx, double ny) {
     if (point_bloquant(e, p, nx - DEMI_JOUEUR,
                        ny - DEMI_JOUEUR) ||
         point_bloquant(e, p, nx + DEMI_JOUEUR,
@@ -87,7 +74,6 @@ static int position_valide(const Entites *e, const Plateau *p,
                        ny + DEMI_JOUEUR)) {
         return 0;
     }
-
     return 1;
 }
 
@@ -120,12 +106,10 @@ void touches_init(Touches *t) {
 }
 
 /* Met a jour les touches fleches et ZQSD */
-void touches_maj(Touches *t, MLV_Keyboard_button touche,
-                 MLV_Button_state etat) {
+void touches_maj(Touches *t, MLV_Keyboard_button touche, MLV_Button_state etat) {
     int appuyee;
 
     appuyee = (etat == MLV_PRESSED);
-
     if (touche == MLV_KEYBOARD_UP || touche == MLV_KEYBOARD_z) {
         t->haut = appuyee;
     } else if (touche == MLV_KEYBOARD_DOWN ||
@@ -143,7 +127,6 @@ void touches_maj(Touches *t, MLV_Keyboard_button touche,
 /* Renvoie la direction voulue */
 Direction joueur_direction_voulue(const Touches *t) {
     Direction dir;
-
     dir = DIR_AUCUNE;
 
     if (t->haut) {
@@ -155,36 +138,28 @@ Direction joueur_direction_voulue(const Touches *t) {
     } else if (t->droite) {
         dir = DIR_DROITE;
     }
-
     return dir;
 }
 
 /* Verifie si le joueur peut entrer dans une case */
-int joueur_peut_aller(const Entites *e, const Plateau *p,
-                      int ligne, int colonne) {
+int joueur_peut_aller(const Entites *e, const Plateau *p, int ligne, int colonne) {
     return !case_bloquante(e, p, ligne, colonne);
 }
 
 /* Deplace le joueur au pixel pres, sans glissement */
 void joueur_maj(Entites *e, const Plateau *p) {
-    Joueur *j;
-    Direction dir;
-    int dligne;
-    int dcolonne;
-    int pas;
-    int i;
+    Joueur *j, Direction dir;
+    int dligne, int dcolonne;
+    int pas, int i;
     int continuer;
-    double sx;
-    double sy;
-    double nx;
-    double ny;
+    double sx, double sy, double nx, double ny;
 
     j = &e->joueur;
     dir = joueur_direction_voulue(&e->touches);
 
     if (j->vivant && dir != DIR_AUCUNE) {
         j->direction = dir;
-
+       
         delta_direction(dir, &dligne, &dcolonne);
 
         sx = (double)dcolonne;
@@ -193,7 +168,6 @@ void joueur_maj(Entites *e, const Plateau *p) {
         pas = (int)j->vitesse;
         continuer = 1;
         i = 0;
-
         while (i < pas && continuer) {
             nx = j->x + sx;
             ny = j->y + sy;
@@ -204,10 +178,8 @@ void joueur_maj(Entites *e, const Plateau *p) {
             } else {
                 continuer = 0;
             }
-
             i++;
         }
-
         j->colonne = (int)(j->x / TAILLE_CASE);
         j->ligne = (int)(j->y / TAILLE_CASE);
     }
