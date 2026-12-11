@@ -20,6 +20,12 @@ Ensuite, c'est `joueur_maj` qui fait avancer le joueur. À chaque image, elle re
 Le joueur avance case par case, avec un délai minimum de 150 ms entre chaque pas. `joueur_maj` utilise l'horloge réelle pour les déplacements, indépendamment du fps.
 En cas de plusieurs touches, `joueur_direction_voulue` applique la priorité : haut > bas > gauche > droite. Si la case visée est bloquée, la direction choisie reste la meme mais le joueur bouge pas.
 
+### Niveaux (`niveau.h`)
+- **Dimensions de la carte :** Définit la taille de la grille de jeu à 9 lignes par 11 colonnes (les valeurs sont bloquées sur des nombres impairs comme prévu).
+- **Génération des niveaux (`niveau_charger`) :** Prépare la fonction qui chargera le niveau 1 en dur, et générera les niveaux suivants de manière aléatoire en y plaçant le joueur.
+- **Contrôle de jouabilité (`niveau_est_viable`) :** Déclare le test qui vérifiera que le niveau généré aléatoirement n'est pas bloqué (pour éviter que le joueur soit enfermé dès le départ).
+- **Dépendance :** Le fichier s'appuie logiquement sur `plateau.h` qu'on a déjà validé.
+
 ### Explosions
 `explosion_declencher` crée une flamme et ses propagations sur la case de la bombe et les quatre directions.
 `explosion_propager` fait avancer les flammes jusqu'à leur portée. Elles s'arrêtent devant les murs solides et détruisent les murs destructibles sans les traverser.
