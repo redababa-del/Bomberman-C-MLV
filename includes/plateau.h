@@ -3,28 +3,6 @@
 
 #include "types.h"
 
-#define LIGNES_MAX   21
-#define COLONNES_MAX 31
-
-#define LIBRE            0
-#define MUR_SOLIDE       1
-#define MUR_DESTRUCTIBLE 2
-
-typedef int TypeCase;
-
-typedef int Grille[LIGNES_MAX][COLONNES_MAX];
-
-typedef struct {
-    int ligne;
-    int colonne;
-} Position;
-
-typedef struct {
-    int lignes;
-    int colonnes;
-    Grille cases;
-} Plateau;
-
 /* Initialise le plateau. */
 int plateau_init(Plateau *p, int lignes, int colonnes);
 
