@@ -107,7 +107,6 @@ Quatre options exactement :
 2. Charger partie
 3. Meilleurs scores
 4. Quitter
-
 "Sauvegarder partie" n'apparaît **que** dans le menu de pause.
 
 ## 10. Organisation du code
@@ -155,7 +154,7 @@ L'énoncé en demande **au moins 2**.
 
 Idées de la série qu'on écarte pour la version de base : mine, bombe télécommandée, Penetrator, Bomb Kick, gants. Chacune est faisable mais demande une logique de bombe en plus. Si on a du temps, "différents types de bombes" pourrait venir ensuite.
 
-## 12. Contraintes techniques (rappel de l'énoncé)
+## 12. Contraintes techniques
 
 - Compilation silencieuse avec `make` à la racine, testée sur une machine de TP.
 - MLV obligatoire. `clock_gettime` est POSIX : ajouter `-D_POSIX_C_SOURCE=199309L` (ou utiliser `-std=gnu99`) dans le Makefile.
@@ -164,7 +163,6 @@ Idées de la série qu'on écarte pour la version de base : mine, bombe téléco
 - Robustesse : saisie erronée ou fichier absent ne doit jamais faire planter le jeu.
 - Archive finale `NOM1_NOM2_NOM3.tar.gz` contenant uniquement : `.c`, `.h`, Makefile, README, dossier `ressources/`. **Pas de `.git/`.**
 - README : compilation, exécution, slots de sauvegarde, structure des fichiers de sauvegarde, formule du score.
-- Chacun doit pouvoir expliquer et modifier tout le code à la soutenance, y compris les modules des autres.
 
 ## 13. Répartition
 
