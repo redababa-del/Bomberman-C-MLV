@@ -44,6 +44,34 @@
 #define NOM_MAX               20
 #define FICHIER_SCORES        "scores.txt"
 
+/* ---------- Plateau ---------- */
+
+/* Dimensions maximales de la grille */
+#define LIGNES_MAX   21
+#define COLONNES_MAX 31
+
+/* Types de cases */
+#define LIBRE            0
+#define MUR_SOLIDE       1
+#define MUR_DESTRUCTIBLE 2
+
+typedef int TypeCase;
+
+typedef int Grille[LIGNES_MAX][COLONNES_MAX];
+
+typedef struct {
+    int ligne;
+    int colonne;
+} Position;
+
+typedef struct {
+    int lignes;
+    int colonnes;
+    Grille cases;
+} Plateau;
+
+/* ---------- Joueur, bombes, explosions, bonus ---------- */
+
 /* Directions */
 typedef enum {
     DIR_AUCUNE,
