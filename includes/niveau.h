@@ -3,7 +3,7 @@
 
 #include "plateau.h"
 
-/* niveau : 11 lignes | 13 colonnes */
+/* 11 lignes | 13 colonnes */
 #define NIVEAU_LIGNES 11
 #define NIVEAU_COLONNES 13
 
