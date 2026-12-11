@@ -9,17 +9,16 @@
 #include "jeu.h"
 
 int main(void) {
-    int largeur;
-    int hauteur;
-    int quitter_app;
-    int choix_m;
-
-    srand((unsigned int)time(NULL));
+    int largeur, hauteur, quitter_app, choix_m;
+    srand(time(NULL));
+    
+    /* Calcule la taille de la fenetre. */
     largeur = NIVEAU_COLONNES * TAILLE_CASE;
     hauteur = NIVEAU_LIGNES * TAILLE_CASE;
 
     MLV_create_window("Bomberman", "Bomberman", largeur, hauteur);
 
+    /* Affiche le menu principal tant que le joueur ne quitte pas. */
     quitter_app = 0;
     while (!quitter_app) {
         choix_m = menu_principal(largeur, hauteur);
@@ -34,7 +33,7 @@ int main(void) {
             jeu_lancer_partie(largeur, hauteur, 1);
         }
     }
-
+    /* Ferme la fenetre avant de quitter. */
     MLV_free_window();
     return 0;
 }
