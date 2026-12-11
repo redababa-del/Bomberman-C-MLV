@@ -3,10 +3,8 @@
 #include "sauvegarde.h"
 #include "temps.h"
 
-/*
-  copie le chemin du fichier correspondant au slot.
-  Retour : 1 si le numero de slot est valide (1 a 4), 0 sinon.
- */
+/* copie le chemin du fichier correspondant au slot.
+  Retour : 1 si le numero de slot est valide (1 a 4), 0 sinon. */
 static int construire_chemin_slot(int slot, char *chemin) {
     int valide;
 
@@ -25,10 +23,8 @@ static int construire_chemin_slot(int slot, char *chemin) {
     return valide;
 }
 
-/*
-  Verifie si une sauvegarde existe deja dans l'emplacement demande.
-  Retour : 1 si le fichier existe et s'ouvre en lecture, 0 sinon.
- */
+/* Verifie si une sauvegarde existe deja dans l'emplacement demande.
+  Retour : 1 si le fichier existe et s'ouvre en lecture, 0 sinon. */
 int sauvegarde_existe(int slot) {
     char chemin[32];
     FILE *fichier;
@@ -53,12 +49,10 @@ static void reinitialiser_entites(Entites *e) {
     for (i = 0; i < MAX_BOMBES; i++) {
         e->bombes[i].actif = 0;
     }
-
     /* Desactive toutes les explosions */
     for (i = 0; i < MAX_EXPLOSIONS; i++) {
         e->explosions[i].actif = 0;
     }
-
     /* Desactive tous les bonus */
     for (i = 0; i < MAX_BONUS; i++) {
         e->bonus[i].actif = 0;
@@ -139,13 +133,11 @@ int sauvegarde_ecrire(int slot, Plateau *p, Entites *e, int niveau, long temps_e
                             e->bonus[i].type);
                 }
             }
-
             /* Ferme le fichier et indique que l'ecriture a reussi */
             fclose(fichier);
             ok = 1;
         }
     }
-
     return ok;
 }
 
@@ -284,11 +276,9 @@ int sauvegarde_charger(int slot, Plateau *p, Entites *e, int *niveau, long *temp
                     }
                 }
             }
-
             /* Ferme le fichier avant de retourner le resultat */
             fclose(fichier);
         }
     }
-
     return valide;
 }
