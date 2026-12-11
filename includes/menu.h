@@ -34,6 +34,4 @@ int choix_slot (int largeur, int hauteur);
 int confirmer_ecrasement(int largeur, int hauteur); 
 
 
-
-
 #endif 
