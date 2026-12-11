@@ -19,7 +19,7 @@ static void delta_direction(Direction d, int *dligne, int *dcolonne) {
 
 /* Renvoie 1 si la hitbox touche la case (l, c), 0 sinon */
 static int hitbox_touche_case(double x, double y, int l, int c) {
-    int c_min, int c_max, int l_min, int l_max;
+    int c_min, c_max, l_min, l_max;
 
     c_min = (int)((x - DEMI_JOUEUR) / TAILLE_CASE);
     c_max = (int)((x + DEMI_JOUEUR) / TAILLE_CASE);
@@ -52,7 +52,7 @@ static int case_bloquante(const Entites *e, const Plateau *p, int l, int c) {
 
 /* Renvoie 1 si le point est dans une case bloquante */
 static int point_bloquant(const Entites *e, const Plateau *p, double px, double py) {
-    int l, int c;
+    int l, c;
 
     if (px < 0.0 || py < 0.0) {
         return 1;
@@ -149,10 +149,11 @@ int joueur_peut_aller(const Entites *e, const Plateau *p, int ligne, int colonne
 /* Deplace le joueur au pixel pres, sans glissement */
 void joueur_maj(Entites *e, const Plateau *p) {
     Joueur *j, Direction dir;
-    int dligne, int dcolonne;
-    int pas, int i;
+    int dligne, dcolonne;
+    int pas;
+    int i;
     int continuer;
-    double sx, double sy, double nx, double ny;
+    double sx, sy, nx, ny;
 
     j = &e->joueur;
     dir = joueur_direction_voulue(&e->touches);
