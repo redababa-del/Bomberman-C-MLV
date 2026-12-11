@@ -148,7 +148,8 @@ int joueur_peut_aller(const Entites *e, const Plateau *p, int ligne, int colonne
 
 /* Deplace le joueur au pixel pres, sans glissement */
 void joueur_maj(Entites *e, const Plateau *p) {
-    Joueur *j, Direction dir;
+    Joueur *j;
+    Direction dir;
     int dligne, dcolonne;
     int pas;
     int i;
