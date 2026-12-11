@@ -4,6 +4,4 @@ jeu_bomberman
 
 # Sauvegardes des parties
 saves/*.txt
-# Donnees du jeu
 scores.txt
-temps.txt
