@@ -103,6 +103,8 @@ Deux fonctionnalités supplémentaires principales :
 - Un seul `MLV_actualise_window()` par image.
 - Gestion des erreurs de saisie et des fichiers de sauvegarde.
 - Archive finale contenant les fichiers `.c`, `.h`, le Makefile, le README et le dossier `ressources/`, sans `.git/`.
+- Boucle de jeu à 24 images par seconde (FPS).
+- Le temps est mesuré indépendamment du nombre d'images par seconde.
 
 ## 11. Répartition du travail
 
