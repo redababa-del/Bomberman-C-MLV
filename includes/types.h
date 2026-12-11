@@ -36,6 +36,7 @@
 #define POINTS_MUR            10
 #define POINTS_BONUS          20
 #define POINTS_RAPIDITE       5
+#define TEMPS_REFERENCE_S 120
 
 /* Constantes du classement des scores */
 #define NB_MEILLEURS          10
