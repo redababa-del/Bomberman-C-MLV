@@ -3,6 +3,7 @@
 
 #include "types.h"
 
+
 /* Gestion du score */
 
 /* Calcule les points bonus selon le temps passe sur un niveau. */
