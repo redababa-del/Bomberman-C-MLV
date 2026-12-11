@@ -1,6 +1,7 @@
 #ifndef TEMPS_H
 #define TEMPS_H
 
+
 /* Renvoie le temps courant en ms */
 long temps_maintenant_ms();
 
