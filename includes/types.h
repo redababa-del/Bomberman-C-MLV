@@ -1,6 +1,7 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+
 /* Dimensions d'une case en pixels */
 #define TAILLE_CASE           80
 
