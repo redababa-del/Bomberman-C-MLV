@@ -1,4 +1,3 @@
-```c
 #ifndef TYPES_H
 #define TYPES_H
 
@@ -140,4 +139,3 @@ typedef struct {
 } Classement;
 
 #endif
-```
