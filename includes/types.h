@@ -23,11 +23,7 @@
 /* les Bonus */
 #define PROBA_BONUS           3
 
-<<<<<<< Updated upstream:includes/types.h
 /* la Boucle de jeu : 1000 / 24 = 41 ms (24 FPS) */
-=======
-/* la Boucle de jeu */
->>>>>>> Stashed changes:types.h
 #define DUREE_IMAGE_MS        41
 
 /* la Tailles des tableaux */
@@ -68,10 +64,6 @@ typedef struct {
     double x;
     double y;
     double vitesse;
-<<<<<<< Updated upstream:includes/types.h
-=======
-    double vitesse;
->>>>>>> Stashed changes:types.h
     Direction direction;
     int vivant;
     int portee;
