@@ -1,18 +1,13 @@
+```c
 #include <stdlib.h>
 #include "niveau.h"
 
-#define NB_ESSAIS_MAX    100  /* regenerations maximales avant abandon */
-#define PROBA_MIN         15  /* % de murs destructibles au niveau 2 */
-#define PROBA_MAX         30  /* plafond */
-#define PROBA_PAR_NIVEAU   5  /* +5 % par niveau supplementaire */
+#define NB_ESSAIS_MAX    100
+#define PROBA_MIN         15
+#define PROBA_MAX         30
+#define PROBA_PAR_NIVEAU   5
 
-/* ---------- Niveau 1 ---------- */
-
-/**
- * @brief Remplit le plateau avec le niveau 1, ecrit a la main :
- *        '#' solide, '+' destructible, '.' libre, 'S' depart du joueur.
- * @return 1 si un 'S' (depart) a ete trouve, 0 sinon.
- */
+/* Remplit le niveau 1 et trouve le depart du joueur. */
 int remplir_niveau_fixe(Plateau *p, Position *depart) {
     char *niveau[NIVEAU_LIGNES] = {
         "#############",
@@ -53,12 +48,7 @@ int remplir_niveau_fixe(Plateau *p, Position *depart) {
     return depart_trouve;
 }
 
-/* ---------- Viabilite (parcours en largeur) ---------- */
-
-/**
- * @brief Dit si le parcours doit entrer dans la case (l, c) : elle est dans
- *        le plateau, pas encore visitee, libre (ou destructible si autorise).
- */
+/* Verifie si une case peut etre visitee. */
 int case_a_visiter(Plateau *p, int l, int c, int franchit, Grille visite) {
     int ok;
     TypeCase t;
@@ -74,16 +64,11 @@ int case_a_visiter(Plateau *p, int l, int c, int franchit, Grille visite) {
     return ok;
 }
 
-/**
- * @brief Parcours en largeur (BFS) depuis `depart`.
- * @param franchit 1 : les murs destructibles sont traversables (on pourra
- *                 les detruire) ; 0 : ils bloquent.
- * @param visite   grille remplie par la fonction : 1 = case atteinte.
- */
+/* Explore les cases accessibles avec un parcours BFS. */
 void bfs_atteignables(Plateau *p, Position depart, int franchit,
                       Grille visite) {
-    Position file[LIGNES_MAX * COLONNES_MAX];   /* file d'attente */
-    int dl[4] = {-1, 1, 0, 0};                  /* haut, bas, gauche, droite */
+    Position file[LIGNES_MAX * COLONNES_MAX];
+    int dl[4] = {-1, 1, 0, 0};
     int dc[4] = {0, 0, -1, 1};
     int l;
     int c;
@@ -121,7 +106,7 @@ void bfs_atteignables(Plateau *p, Position depart, int franchit,
     }
 }
 
-/* Renvoie 1 si tous les murs destructibles ont ete atteints par le parcours */
+/* Verifie si tous les murs destructibles sont accessibles. */
 int murs_tous_atteints(Plateau *p, Grille visite) {
     int ok;
     int l;
@@ -138,10 +123,7 @@ int murs_tous_atteints(Plateau *p, Grille visite) {
     return ok;
 }
 
-/**
- * @brief Renvoie 1 s'il existe une case atteinte hors de la ligne et de la
- *        colonne du depart : le joueur peut y fuir apres avoir pose sa bombe.
- */
+/* Verifie si le joueur dispose d'une case de fuite. */
 int fuite_existe(Plateau *p, Position depart, Grille visite) {
     int fuite;
     int l;
@@ -158,13 +140,7 @@ int fuite_existe(Plateau *p, Position depart, Grille visite) {
     return fuite;
 }
 
-/**
- * @brief Un niveau est viable si :
- *  1. chaque mur destructible est atteignable (BFS qui traverse les
- *     destructibles) ;
- *  2. le joueur peut poser une bombe au depart ET s'echapper : une case est
- *     atteignable SANS casser de mur, hors de la ligne/colonne de la bombe.
- */
+/* Verifie si le niveau est jouable. */
 int niveau_est_viable(Plateau *p, Position depart) {
     Grille visite;
     int viable;
@@ -180,10 +156,7 @@ int niveau_est_viable(Plateau *p, Position depart) {
     return viable;
 }
 
-/* ---------- Generation aleatoire ---------- */
-
-/* Pourcentage de murs destructibles : 40 % au niveau 2, +5 % par niveau,
-   plafonne a 60 % */
+/* Calcule la probabilite des murs selon le niveau. */
 int probabilite_murs(int numero) {
     int proba;
 
@@ -197,7 +170,7 @@ int probabilite_murs(int numero) {
     return proba;
 }
 
-/* 1 si (l, c) est la case de depart ou l'une de ses 4 voisines */
+/* Verifie si une case appartient a la zone de depart. */
 int dans_zone_depart(Position depart, int l, int c) {
     int ecart_l;
     int ecart_c;
@@ -213,8 +186,7 @@ int dans_zone_depart(Position depart, int l, int c) {
     return ecart_l + ecart_c <= 1;
 }
 
-/* Place des murs destructibles au hasard sur les cases libres,
-   sauf dans la zone de depart */
+/* Place aleatoirement les murs destructibles. */
 void placer_murs_aleatoires(Plateau *p, int proba, Position depart) {
     int l;
     int c;
@@ -229,11 +201,7 @@ void placer_murs_aleatoires(Plateau *p, int proba, Position depart) {
     }
 }
 
-/**
- * @brief Genere un niveau aleatoire viable : on recommence tant que le test
- *        de viabilite echoue, avec NB_ESSAIS_MAX essais au plus.
- * @return 1 si un niveau viable a ete trouve, 0 sinon.
- */
+/* Genere un niveau aleatoire jouable. */
 int remplir_niveau_aleatoire(Plateau *p, int numero, Position depart) {
     int proba;
     int essai;
@@ -251,15 +219,7 @@ int remplir_niveau_aleatoire(Plateau *p, int numero, Position depart) {
     return ok;
 }
 
-/* ---------- Point d'entree du module ---------- */
-
-/**
- * @brief Prepare le plateau et le remplit pour le niveau demande.
- * @param numero 1 = niveau fixe, >= 2 = aleatoire (repli sur le niveau fixe
- *               si la generation echoue).
- * @param depart recoit la position de depart du joueur.
- * @return 1 si OK, 0 sinon.
- */
+/* Charge le niveau demande et definit le depart du joueur. */
 int niveau_charger(Plateau *p, int numero, Position *depart) {
     int ok;
 
@@ -277,6 +237,5 @@ int niveau_charger(Plateau *p, int numero, Position *depart) {
         }
     }
     return ok;
-
 }
-
+```
