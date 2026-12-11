@@ -10,33 +10,40 @@ Le projet utilise un Makefile et respecte la norme C89.
 - Lancer le jeu : `./jeu_bomberman`
 - Nettoyer les fichiers compilés : `make clean`
 
+## Menus
+
+Le menu principal propose :
+- Nouvelle partie.
+- Charger une sauvegarde.
+- Consulter les meilleurs scores.
+- Quitter le jeu.
+
+Pendant une partie, le joueur peut mettre le jeu en pause et reprendre ou quitter la partie.
+
 ## Comment jouer
 
-### Contrôles
+### Contrôles et déplacements
 
 Le joueur se déplace avec les flèches directionnelles ou les touches ZQSD.
 
-Le déplacement est continu. Le joueur se déplace en fonction de sa vitesse et des touches maintenues.
+Le déplacement est continu. La vitesse dépend des bonus récupérés.
 
-Les déplacements sont bloqués par les murs et les bombes. Le jeu vérifie les collisions avec les quatre coins de la zone du joueur.
+Les murs et les bombes bloquent les déplacements. Les collisions sont vérifiées aux quatre coins du joueur.
 
-### Niveaux
+## Niveaux
 
 Les niveaux sont construits sur une grille de cases.
 
-- Le plateau contient des murs solides, des murs destructibles et des cases libres.
-- Les murs solides ne peuvent pas être détruits.
-- Les murs destructibles peuvent être détruits avec les bombes.
-- Le joueur doit détruire tous les murs destructibles pour terminer le niveau.
+- Le premier niveau est prédéfini.
+- Les niveaux suivants sont générés aléatoirement.
+- Le joueur doit détruire tous les murs destructibles pour terminer un niveau.
 
 ## Bombes et explosions
 
-Le joueur pose des bombes. Elles explosent après 2 secondes.
-
-Les explosions se propagent dans les quatre directions selon la portée de la bombe.
+Les bombes explosent après 2 secondes et se propagent dans les quatre directions selon leur portée.
 
 - Les murs solides arrêtent les explosions.
-- Les murs destructibles sont détruits par les explosions.
+- Les murs destructibles sont détruits.
 - Les flammes disparaissent après 0,5 seconde.
 - Le joueur perd la partie s'il touche une explosion.
 - Les explosions ne déclenchent pas les autres bombes.
@@ -51,9 +58,13 @@ Trois types de bonus sont disponibles :
 - Portée supplémentaire : augmente la portée des explosions.
 - Patins : augmentent la vitesse du joueur.
 
-Les bonus sont ramassés lorsque le joueur passe dessus.
+Les limites sont de 8 bombes, 10 cases de portée et une vitesse maximale de 20.
 
-Les limites sont de 8 bombes et de 10 cases de portée. La vitesse du joueur est limitée à 20.
+## Fin de partie
+
+Un niveau est terminé lorsque tous les murs destructibles ont été détruits.
+
+Le joueur passe alors au niveau suivant. La partie se termine lorsque le joueur est touché par une explosion.
 
 ## Calcul du score
 
@@ -64,21 +75,24 @@ Le score est calculé selon les actions du joueur :
 - 20 points par bonus ramassé.
 - 5 points par seconde gagnée sous la référence de 120 secondes.
 
-Le jeu conserve les 10 meilleurs scores dans le fichier `scores.txt`.
+Les 10 meilleurs scores sont enregistrés dans le fichier `scores.txt`.
+
+## Gestion du temps
+
+Le temps sert à gérer les explosions, les déplacements et le score.
+
+Lors d'une pause, le temps de jeu et les délais des bombes et des explosions sont suspendus.
 
 ## Sauvegardes
 
-Le jeu propose 4 emplacements de sauvegarde.
+Le jeu propose 4 emplacements de sauvegarde. Chaque sauvegarde est enregistrée dans un fichier texte indépendant.
 
-Chaque sauvegarde est enregistrée dans un fichier texte indépendant.
-
-Les sauvegardes conservent notamment :
-- Le niveau actuel.
-- Le score.
-- Le temps écoulé dans la partie.
+Les sauvegardes conservent :
+- Le niveau et le score.
+- Le temps écoulé.
 - Les dimensions et le contenu du plateau.
 - La position et les caractéristiques du joueur.
 - Les bombes actives et leur temps restant avant explosion.
 - Les bonus présents sur le plateau.
 
-Le jeu vérifie les données lors du chargement afin de refuser les sauvegardes invalides.
+Le jeu vérifie les données au chargement afin de refuser les sauvegardes invalides.
