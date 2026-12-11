@@ -21,12 +21,9 @@ int remplir_niveau_fixe(Plateau *p, Position *depart) {
         "#.....+.+...#",
         "#############"
     };
-    int depart_trouve;
-    int l;
-    int c;
-    char car;
-
+    int depart_trouve, l, c, car;
     depart_trouve = 0;
+    
     for (l = 0; l < NIVEAU_LIGNES; l++) {
         for (c = 0; c < NIVEAU_COLONNES; c++) {
             car = niveau[l][c];
@@ -64,18 +61,13 @@ int case_a_visiter(Plateau *p, int l, int c, int franchit, Grille visite) {
 }
 
 /* Explore les cases accessibles avec un parcours BFS. */
-void bfs_atteignables(Plateau *p, Position depart, int franchit,
-                      Grille visite) {
+void bfs_atteignables(Plateau *p, Position depart, int franchit, Grille visite) {
     Position file[LIGNES_MAX * COLONNES_MAX];
     int dl[4] = {-1, 1, 0, 0};
     int dc[4] = {0, 0, -1, 1};
-    int l;
-    int c;
-    int d;
-    int tete;
-    int queue;
-    int nl;
-    int nc;
+    int l, c, d;
+    int tete, queue;
+    int nl, nc;
     Position cur;
 
     for (l = 0; l < p->lignes; l++) {
@@ -108,8 +100,7 @@ void bfs_atteignables(Plateau *p, Position depart, int franchit,
 /* Verifie si tous les murs destructibles sont accessibles. */
 int murs_tous_atteints(Plateau *p, Grille visite) {
     int ok;
-    int l;
-    int c;
+    int l, c;
 
     ok = 1;
     for (l = 0; l < p->lignes; l++) {
@@ -125,8 +116,7 @@ int murs_tous_atteints(Plateau *p, Grille visite) {
 /* Verifie si le joueur dispose d'une case de fuite. */
 int fuite_existe(Plateau *p, Position depart, Grille visite) {
     int fuite;
-    int l;
-    int c;
+    int l, c;
 
     fuite = 0;
     for (l = 0; l < p->lignes; l++) {
@@ -171,8 +161,7 @@ int probabilite_murs(int numero) {
 
 /* Verifie si une case appartient a la zone de depart. */
 int dans_zone_depart(Position depart, int l, int c) {
-    int ecart_l;
-    int ecart_c;
+    int ecart_l, ecart_c;
 
     ecart_l = l - depart.ligne;
     if (ecart_l < 0) {
@@ -187,8 +176,7 @@ int dans_zone_depart(Position depart, int l, int c) {
 
 /* Place aleatoirement les murs destructibles. */
 void placer_murs_aleatoires(Plateau *p, int proba, Position depart) {
-    int l;
-    int c;
+    int l, c;
 
     for (l = 0; l < p->lignes; l++) {
         for (c = 0; c < p->colonnes; c++) {
