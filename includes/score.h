@@ -1,36 +1,7 @@
 #ifndef SCORE_H
 #define SCORE_H
 
-/* Constantes du score */
-
-#define POINTS_NIVEAU      100
-#define POINTS_MUR          10
-#define POINTS_BONUS        20
-#define POINTS_RAPIDITE      5
-#define TEMPS_REFERENCE_S  120
-
-/* Constantes du classement */
-
-#define NB_MEILLEURS 10
-#define NOM_MAX      20
-
-#define FICHIER_SCORES "scores.txt"
-#define FICHIER_TEMPS  "temps.txt"
-
-/* Structure d'une entree du classement */
-
-typedef struct {
-    char nom[NOM_MAX];
-    int valeur;
-} Entree;
-
-/* Structure du classement */
-
-typedef struct {
-    Entree liste[NB_MEILLEURS];
-    int nb;
-} Classement;
-
+#include "types.h"
 
 /* Gestion du score */
 
