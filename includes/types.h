@@ -1,3 +1,4 @@
+```c
 #ifndef TYPES_H
 #define TYPES_H
 
@@ -14,7 +15,7 @@
 /* les Explosions */
 #define DUREE_EXPLOSION_MS    500
 
-/* le Deplacement du joueur (en pixels par image a 24 FPS) */
+/* le Deplacement du joueur */
 #define VITESSE_DEPART        12.0
 #define VITESSE_MAX           20.0
 #define GAIN_VITESSE_PATINS   2.0
@@ -23,7 +24,7 @@
 /* les Bonus */
 #define PROBA_BONUS           3
 
-/* la Boucle de jeu : 1000 / 24 = 41 ms (24 FPS) */
+/* la Boucle de jeu */
 #define DUREE_IMAGE_MS        41
 
 /* la Tailles des tableaux */
@@ -31,12 +32,28 @@
 #define MAX_EXPLOSIONS        400
 #define MAX_BONUS             200
 
+/* Constantes du score */
+#define POINTS_NIVEAU         100
+#define POINTS_MUR            10
+#define POINTS_BONUS          20
+#define POINTS_RAPIDITE       5
+#define TEMPS_REFERENCE_S     120
+
+/* Constantes du classement */
+#define NB_MEILLEURS          10
+#define NOM_MAX               20
+
+#define FICHIER_SCORES        "scores.txt"
+#define FICHIER_TEMPS         "temps.txt"
+
+/* Directions */
 typedef enum {
     DIR_AUCUNE,
     DIR_HAUT, DIR_BAS,
     DIR_GAUCHE, DIR_DROITE
 } Direction;
 
+/* Types de bonus */
 typedef enum {
     BONUS_AUCUN,
     BONUS_BOMBE,
@@ -44,6 +61,7 @@ typedef enum {
     BONUS_PATINS
 } TypeBonus;
 
+/* Resultat de partie */
 typedef enum {
     RES_VICTOIRE,
     RES_DEFAITE,
@@ -51,6 +69,7 @@ typedef enum {
     RES_QUITTER
 } ResultatPartie;
 
+/* Touches */
 typedef struct {
     int haut;
     int bas;
@@ -58,6 +77,7 @@ typedef struct {
     int droite;
 } Touches;
 
+/* Joueur */
 typedef struct {
     int ligne;
     int colonne;
@@ -73,6 +93,7 @@ typedef struct {
     int score;
 } Joueur;
 
+/* Bombe */
 typedef struct {
     int ligne;
     int colonne;
@@ -81,6 +102,7 @@ typedef struct {
     int actif;
 } Bombe;
 
+/* Explosion */
 typedef struct {
     int ligne;
     int colonne;
@@ -88,6 +110,7 @@ typedef struct {
     int actif;
 } Explosion;
 
+/* Bonus */
 typedef struct {
     int ligne;
     int colonne;
@@ -95,6 +118,7 @@ typedef struct {
     int actif;
 } Bonus;
 
+/* Entites */
 typedef struct {
     Joueur joueur;
     Touches touches;
@@ -103,4 +127,17 @@ typedef struct {
     Bonus bonus[MAX_BONUS];
 } Entites;
 
+/* Entree du classement */
+typedef struct {
+    char nom[NOM_MAX];
+    int valeur;
+} Entree;
+
+/* Classement */
+typedef struct {
+    Entree liste[NB_MEILLEURS];
+    int nb;
+} Classement;
+
 #endif
+```
