@@ -1,6 +1,7 @@
 #ifndef MENU_H
 #define MENU_H
 
+
 #define MENU_ANNULER 0
 
 /* Options du menu principal */
