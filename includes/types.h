@@ -19,7 +19,7 @@
 #define VITESSE_DEPART        12.0
 #define VITESSE_MAX           20.0
 #define GAIN_VITESSE_PATINS   2.0
-#define DEMI_JOUEUR           22
+#define DEMI_JOUEUR           26
 
 /* Bonus */
 #define PROBA_BONUS           3
