@@ -13,5 +13,7 @@ void affichage_meilleurs_scores(int largeur, int hauteur);
 /* Affiche une boite de saisie pour recuperer le nom du joueur */
 void affichage_saisir_nom(int largeur, int hauteur, char *nom, int taille_max);
 
+void affichage_fermer(void);
+
 #endif
 
