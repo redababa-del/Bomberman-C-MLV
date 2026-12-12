@@ -43,6 +43,7 @@
 #define NB_MEILLEURS          10
 #define NOM_MAX               20
 #define FICHIER_SCORES        "scores.txt"
+#define FICHIER_TEMPS "meilleurs_temps.txt"
 
 /* ---------- Plateau ---------- */
 
