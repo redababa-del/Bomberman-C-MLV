@@ -24,7 +24,9 @@ Pendant une partie, le joueur peut mettre le jeu en pause et reprendre ou quitte
 
 ### Contrôles et déplacements
 
-Le joueur se déplace avec les flèches directionnelles ou les touches ZQSD.
+- Flèches directionnelles ou ZQSD : déplacer le joueur.
+- Espace : poser une bombe.
+- Échap : ouvrir le menu pause.
 
 Le déplacement est continu. La vitesse dépend des bonus récupérés.
 
@@ -32,7 +34,7 @@ Les murs et les bombes bloquent les déplacements. Les collisions sont vérifié
 
 ## Niveaux
 
-Les niveaux sont construits sur une grille de cases.
+Les niveaux sont construits sur une grille de 11 lignes et 13 colonnes.
 
 - Le premier niveau est prédéfini.
 - Les niveaux suivants sont générés aléatoirement.
@@ -77,9 +79,19 @@ Le score est calculé selon les actions du joueur :
 
 Les 10 meilleurs scores sont enregistrés dans le fichier `scores.txt`.
 
+## Meilleurs temps
+
+Le jeu conserve le temps du niveau le plus rapide terminé pendant une partie.
+
+Les résultats sont enregistrés dans `meilleurs_temps.txt`.
+
+Chaque ligne contient le nom du joueur suivi du temps en millisecondes :
+
+`nom temps_ms`
+
 ## Gestion du temps
 
-Le temps sert à gérer les explosions, les déplacements et le score.
+Le temps sert à gérer les explosions, les déplacements, le score et les meilleurs temps.
 
 Lors d'une pause, le temps de jeu et les délais des bombes et des explosions sont suspendus.
 
@@ -87,12 +99,19 @@ Lors d'une pause, le temps de jeu et les délais des bombes et des explosions so
 
 Le jeu propose 4 emplacements de sauvegarde. Chaque sauvegarde est enregistrée dans un fichier texte indépendant.
 
-Les sauvegardes conservent :
-- Le niveau et le score.
-- Le temps écoulé.
-- Les dimensions et le contenu du plateau.
-- La position et les caractéristiques du joueur.
-- Les bombes actives et leur temps restant avant explosion.
-- Les bonus présents sur le plateau.
+Les données sont enregistrées dans l'ordre suivant :
+
+1. Numéro du niveau.
+2. Score du joueur.
+3. Temps de jeu écoulé.
+4. Dimensions du plateau.
+5. Position du joueur, portée et nombre maximal de bombes.
+6. Contenu du plateau, une ligne par rangée.
+7. Nombre de bombes actives.
+8. Pour chaque bombe : position, portée et temps restant avant explosion.
+9. Nombre de bonus présents.
+10. Pour chaque bonus : position et type.
+
+La vitesse du joueur est également conservée dans la sauvegarde.
 
 Le jeu vérifie les données au chargement afin de refuser les sauvegardes invalides.
