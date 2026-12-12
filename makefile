@@ -1,3 +1,4 @@
+
 CC = gcc
 CFLAGS = -W -Wall -std=c89 -pedantic -D_POSIX_C_SOURCE=199309L
 CPPFLAGS = -Iincludes
@@ -9,7 +10,10 @@ EXEC = jeu_bomberman
 
 OBJ = main.o jeu.o affichage.o plateau.o niveau.o temps.o joueur.o bombe.o explosion.o bonus.o score.o menu.o sauvegarde.o
 
-all: $(EXEC)
+all: saves $(EXEC)
+
+saves:
+	mkdir -p saves
 
 $(EXEC): $(OBJ)
 	$(CC) -o $@ $^ $(LDLIBS)
@@ -56,4 +60,4 @@ sauvegarde.o: $(SRC)/sauvegarde.c includes/sauvegarde.h includes/types.h include
 clean:
 	rm -f $(OBJ) $(EXEC) *~
 
-.PHONY: all clean
+.PHONY: all clean saves
