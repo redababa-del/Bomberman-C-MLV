@@ -101,17 +101,13 @@ Le jeu propose 4 emplacements de sauvegarde. Chaque sauvegarde est enregistrée 
 
 Les données sont enregistrées dans l'ordre suivant :
 
-1. Numéro du niveau.
-2. Score du joueur.
-3. Temps de jeu écoulé.
-4. Dimensions du plateau.
-5. Position du joueur, portée et nombre maximal de bombes.
-6. Contenu du plateau, une ligne par rangée.
-7. Nombre de bombes actives.
-8. Pour chaque bombe : position, portée et temps restant avant explosion.
-9. Nombre de bonus présents.
-10. Pour chaque bonus : position et type.
-
-La vitesse du joueur est également conservée dans la sauvegarde.
+1. Numéro du niveau, score et temps de jeu écoulé.
+2. Dimensions du plateau.
+3. Position du joueur, portée et nombre maximal de bombes.
+4. Contenu du plateau, une ligne par rangée (`#` : mur solide, `+` : mur destructible, `.` : case libre).
+5. Nombre de bombes actives.
+6. Pour chaque bombe : ligne, colonne, temps restant avant explosion et portée.
+7. Nombre de bonus présents.
+8. Pour chaque bonus : ligne, colonne et type.
 
 Le jeu vérifie les données au chargement afin de refuser les sauvegardes invalides.
