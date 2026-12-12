@@ -35,47 +35,47 @@ static void charger_images(void) {
     taille_b = TAILLE_CASE / 2;
     taille_j = DEMI_JOUEUR * 2;
 
-    img_solide = MLV_load_image("ressources/BLOC_INDESTRUCTIBLE.png");
+    img_solide = MLV_load_image("assets/BLOC_INDESTRUCTIBLE.png");
     if (img_solide != NULL) {
         MLV_resize_image(img_solide, TAILLE_CASE, TAILLE_CASE);
     }
 
-    img_dest = MLV_load_image("ressources/BLOC_DESTRUCTIBLE.png");
+    img_dest = MLV_load_image("assets/BLOC_DESTRUCTIBLE.png");
     if (img_dest != NULL) {
         MLV_resize_image(img_dest, TAILLE_CASE, TAILLE_CASE);
     }
 
-    img_sol = MLV_load_image("ressources/BLOC_VERT.png");
+    img_sol = MLV_load_image("assets/BLOC_VERT.png");
     if (img_sol != NULL) {
         MLV_resize_image(img_sol, TAILLE_CASE, TAILLE_CASE);
     }
 
-    img_bombe = MLV_load_image("ressources/BOMBE.png");
+    img_bombe = MLV_load_image("assets/BOMBE.png");
     if (img_bombe != NULL) {
         MLV_resize_image(img_bombe, TAILLE_CASE - 16, TAILLE_CASE - 16);
     }
 
-    img_flamme = MLV_load_image("ressources/FLAMME.png");
+    img_flamme = MLV_load_image("assets/FLAMME.png");
     if (img_flamme != NULL) {
         MLV_resize_image(img_flamme, TAILLE_CASE - 12, TAILLE_CASE - 12);
     }
 
-    img_joueur = MLV_load_image("ressources/BOMBER_MAN.png");
+    img_joueur = MLV_load_image("assets/BOMBER_MAN.png");
     if (img_joueur != NULL) {
         MLV_resize_image(img_joueur, taille_j, taille_j);
     }
 
-    img_b_bombe = MLV_load_image("ressources/BONUS_BOMBE.png");
+    img_b_bombe = MLV_load_image("assets/BONUS_BOMBE.png");
     if (img_b_bombe != NULL) {
         MLV_resize_image(img_b_bombe, taille_b, taille_b);
     }
 
-    img_b_patins = MLV_load_image("ressources/BONUS_PATTINS.png");
+    img_b_patins = MLV_load_image("assets/BONUS_PATTINS.png");
     if (img_b_patins != NULL) {
         MLV_resize_image(img_b_patins, taille_b, taille_b);
     }
 
-    img_b_flamme = MLV_load_image("ressources/BONUS_FLAMME.png");
+    img_b_flamme = MLV_load_image("assets/BONUS_FLAMME.png");
     if (img_b_flamme != NULL) {
         MLV_resize_image(img_b_flamme, taille_b, taille_b);
     }
@@ -397,7 +397,7 @@ void affichage_meilleurs_scores(int largeur, int hauteur) {
 
     MLV_clear_window(MLV_COLOR_BLACK);
 
-    fond = MLV_load_image("ressources/image_scores.jpg");
+    fond = MLV_load_image("assets/image_scores.jpg");
 
     if (fond != NULL) {
         MLV_resize_image(fond, largeur, hauteur);
