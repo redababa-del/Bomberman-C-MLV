@@ -276,11 +276,13 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
     MLV_actualise_window();
 }
 
-/* Affiche une colonne du classement */
-static void afficher_colonne_scores(const char *nom_fichier, int x) {
+/* Affiche une colonne du classement (points ou temps) */
+static void afficher_colonne_scores(const char *nom_fichier, int x,
+                                    int en_temps) {
     FILE *f;
     char nom[32];
-    int score, rang, y;
+    char texte[16];
+    int valeur, rang, y;
 
     rang = 1;
     y = 200;
@@ -290,11 +292,18 @@ static void afficher_colonne_scores(const char *nom_fichier, int x) {
     if (f == NULL) {
         MLV_draw_text(x, y, "Aucun score enregistre.", MLV_COLOR_WHITE);
     } else {
-        while (rang <= 10 && fscanf(f, "%31s %d", nom, &score) == 2) {
+        while (rang <= 10 && fscanf(f, "%31s %d", nom, &valeur) == 2) {
             dessiner_nombre(x, y, rang);
             MLV_draw_text(x + 25, y, nom, MLV_COLOR_WHITE);
-            dessiner_nombre(x + 175, y, score);
-            MLV_draw_text(x + 230, y, "pts", MLV_COLOR_GOLD);
+
+            if (en_temps) {
+                /* valeur en ms, affichee en mm:ss */
+                sprintf(texte, "%d:%02d", valeur / 60000, (valeur / 1000) % 60);
+                MLV_draw_text(x + 175, y, texte, MLV_COLOR_WHITE);
+            } else {
+                dessiner_nombre(x + 175, y, valeur);
+                MLV_draw_text(x + 230, y, "pts", MLV_COLOR_GOLD);
+            }
 
             y = y + 28;
             rang++;
@@ -306,9 +315,9 @@ static void afficher_colonne_scores(const char *nom_fichier, int x) {
     }
 }
 
-/* Affiche l'ecran des meilleurs scores */
+/* Affiche l'ecran des meilleurs scores et des meilleurs temps */
 void affichage_meilleurs_scores(int largeur, int hauteur) {
-    int cx, cy, cadre_x;
+    int cx, cy, gauche, droite;
     MLV_Image *fond;
 
     MLV_clear_window(MLV_COLOR_BLACK);
@@ -323,13 +332,20 @@ void affichage_meilleurs_scores(int largeur, int hauteur) {
         MLV_clear_window(MLV_rgba(20, 35, 65, 255));
     }
 
-    cadre_x = largeur / 2 - 150;
+    gauche = largeur / 2 - 320;
+    droite = largeur / 2 + 20;
 
-    MLV_draw_filled_rectangle(cadre_x, 150, 300, 340, MLV_rgba(12, 22, 42, 210));
-    MLV_draw_rectangle(cadre_x, 150, 300, 340, MLV_COLOR_GOLD);
+    /* Cadre des scores */
+    MLV_draw_filled_rectangle(gauche, 150, 300, 340, MLV_rgba(12, 22, 42, 210));
+    MLV_draw_rectangle(gauche, 150, 300, 340, MLV_COLOR_GOLD);
+    MLV_draw_text(gauche + 15, 165, "TOP 10 SCORES", MLV_COLOR_GOLD);
+    afficher_colonne_scores(FICHIER_SCORES, gauche + 15, 0);
 
-    MLV_draw_text(cadre_x + 15, 165, "TOP 10 SCORES", MLV_COLOR_GOLD);
-    afficher_colonne_scores("scores.txt", cadre_x + 15);
+    /* Cadre des meilleurs temps */
+    MLV_draw_filled_rectangle(droite, 150, 300, 340, MLV_rgba(12, 22, 42, 210));
+    MLV_draw_rectangle(droite, 150, 300, 340, MLV_COLOR_GOLD);
+    MLV_draw_text(droite + 15, 165, "MEILLEURS TEMPS", MLV_COLOR_GOLD);
+    afficher_colonne_scores(FICHIER_TEMPS, droite + 15, 1);
 
     MLV_draw_filled_rectangle(largeur / 2 - 135, hauteur - 50, 270, 28, MLV_rgba(12, 22, 42, 220));
     MLV_draw_text(largeur / 2 - 115, hauteur - 43, "Cliquez pour revenir au menu", MLV_COLOR_GOLD);
