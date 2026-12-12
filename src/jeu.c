@@ -27,17 +27,24 @@ static void initialiser_entites(Entites *e, Position depart, int score_precedent
 }
 
 /* Enregistre le score du joueur dans le classement. */
-static void enregistrer_resultats(int largeur, int hauteur, int score) {
+/* Enregistre le score et le meilleur temps de niveau du joueur. */
+static void enregistrer_resultats(int largeur, int hauteur, int score, long meilleur_temps_ms) {
     char nom[NOM_MAX];
     char fichier_scores[] = FICHIER_SCORES;
+    char fichier_temps[] = FICHIER_TEMPS;
     Classement cl;
 
     affichage_saisir_nom(largeur, hauteur, nom, NOM_MAX);
 
-    classement_init(&cl);
     classement_charger(&cl, fichier_scores, 1);
     classement_inserer(&cl, nom, score, 1);
     classement_sauver(&cl, fichier_scores);
+
+    if (meilleur_temps_ms >= 0) {
+        classement_charger(&cl, fichier_temps, 0);
+        classement_inserer(&cl, nom, (int)meilleur_temps_ms, 0);
+        classement_sauver(&cl, fichier_temps);
+    }
 }
 
 /* Gere les touches et les actions du menu pause. */
