@@ -60,11 +60,13 @@ Les collisions sont vérifiées pendant la mise à jour du jeu.
 - Le temps des bombes et des explosions est suspendu pendant la pause.
 - Les sauvegardes conservent les caractéristiques du joueur, notamment sa vitesse.
 
-## 7. Scores
+## 7. Scores et meilleurs temps
 
 - Classement des 10 meilleurs scores dans `scores.txt`.
 - Le score dépend des niveaux terminés, des murs détruits, du temps et des bonus ramassés.
-- Aucun classement des meilleurs temps n'est conservé.
+- Un classement des meilleurs temps est conservé dans `meilleurs_temps.txt`.
+- Ce classement enregistre le temps du niveau le plus rapide terminé pendant une partie.
+- Chaque entrée contient le nom du joueur et le temps en millisecondes, au format `nom temps_ms`.
 
 ## 8. Organisation du code
 
@@ -82,7 +84,7 @@ Les collisions sont vérifiées pendant la mise à jour du jeu.
 | `affichage.c/h` | Affichage graphique avec MLV |
 | `menu.c/h` | Menus et écran de fin |
 | `sauvegarde.c/h` | Chargement et enregistrement des parties |
-| `score.c/h` | Calcul et classement des scores |
+| `score.c/h` | Calcul et classement des scores et des temps |
 | `types.h` | Constantes, structures et énumérations |
 
 Les fonctions sont séparées selon leur rôle et les fichiers d'en-tête permettent de partager les déclarations.
@@ -91,8 +93,8 @@ Les fonctions sont séparées selon leur rôle et les fichiers d'en-tête permet
 
 Deux fonctionnalités supplémentaires principales :
 
-- Bonus récupérables : bombes supplémentaires, portée supplémentaire et patins.
-- Sauvegarde et chargement des parties avec 4 emplacements.
+- Bonus cachés dans les murs destructibles : bombes supplémentaires, portée supplémentaire et patins.
+- Chrono avec classement des meilleurs temps : enregistrement du temps du niveau le plus rapide de la partie.
 
 ## 10. Contraintes techniques
 
@@ -111,5 +113,5 @@ Deux fonctionnalités supplémentaires principales :
 | Personne | Modules |
 |---|---|
 | Abdoulaye | main, plateau, niveau, Makefile |
-| Reda      | joueur, bombe, explosion, temps, bonus, types |
-| Daryl     | affichage, menu, sauvegarde, score |
+| Reda | joueur, bombe, explosion, temps, bonus, types |
+| Daryl | affichage, menu, sauvegarde, score |
