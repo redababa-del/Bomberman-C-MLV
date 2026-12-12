@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,11 +8,11 @@
 #include "explosion.h"
 #include "bonus.h"
 #include "score.h"
+#include "types.h"
 
 /* Dessine une case du plateau */
 static void dessiner_case(const Plateau *p, int l, int c, MLV_Image *img_solide, MLV_Image *img_dest, MLV_Image *img_sol) {
     int x, y, type;
-
     x = c * TAILLE_CASE;
     y = l * TAILLE_CASE;
     type = plateau_get(p, l, c);
@@ -45,7 +44,6 @@ static void dessiner_case(const Plateau *p, int l, int c, MLV_Image *img_solide,
 /* Dessine un bonus */
 static void dessiner_bonus(TypeBonus tb, int cx, int cy, MLV_Image *img_b, MLV_Image *img_p, MLV_Image *img_f) {
     int rayon;
-
     rayon = TAILLE_CASE / 4;
 
     if (tb == BONUS_BOMBE) {
@@ -75,7 +73,6 @@ static void dessiner_bonus(TypeBonus tb, int cx, int cy, MLV_Image *img_b, MLV_I
 /* Dessine une bombe */
 static void dessiner_bombe(MLV_Image *img, int cx, int cy) {
     int taille;
-
     taille = TAILLE_CASE - 16;
 
     if (img != NULL) {
@@ -88,7 +85,6 @@ static void dessiner_bombe(MLV_Image *img, int cx, int cy) {
 /* Dessine une explosion */
 static void dessiner_explosion(MLV_Image *img, int x, int y) {
     int marge;
-
     marge = 6;
 
     if (img != NULL) {
@@ -126,15 +122,12 @@ static void dessiner_nombre(int x, int y, int valeur) {
         }
 
         k = 0;
-
         while (i > 0) {
             i--;
             texte[k] = chiffres[i];
             k++;
         }
-
         texte[k] = '\0';
-
         MLV_draw_text(x, y, texte, MLV_COLOR_WHITE);
     }
 }
@@ -142,13 +135,10 @@ static void dessiner_nombre(int x, int y, int valeur) {
 /* Dessine les informations de la partie */
 static void dessiner_hud(int largeur_plateau, const Entites *e, int niveau, long temps_ms) {
     int sec;
-
     sec = temps_ms / 1000L;
-
     if (sec < 0) {
         sec = 0;
     }
-
     MLV_draw_filled_rectangle(0, 0, largeur_plateau, 26, MLV_rgba(15, 25, 45, 220));
 
     MLV_draw_text(10, 6, "Niveau:", MLV_COLOR_GOLD);
@@ -250,7 +240,6 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
             }
         }
     }
-
     if (e->joueur.vivant) {
         dessiner_joueur(img_joueur, (int)e->joueur.x, (int)e->joueur.y, taille_j);
     }
@@ -283,7 +272,6 @@ void affichage_jeu(const Plateau *p, const Entites *e, int niveau, long temps_ms
     if (img_b_flamme != NULL) {
         MLV_free_image(img_b_flamme);
     }
-
     dessiner_hud(p->colonnes * TAILLE_CASE, e, niveau, temps_ms);
     MLV_actualise_window();
 }
@@ -311,11 +299,9 @@ static void afficher_colonne_scores(const char *nom_fichier, int x) {
             y = y + 28;
             rang++;
         }
-
         if (rang == 1) {
             MLV_draw_text(x, y, "Aucune donnee.", MLV_COLOR_WHITE);
         }
-
         fclose(f);
     }
 }
@@ -360,7 +346,6 @@ static void nettoyer_nom(char *nom) {
         if (nom[0] == '\0') {
             strcpy(nom, "Joueur");
         }
-
         for (i = 0; nom[i] != '\0'; i++) {
             if (nom[i] == ' ') {
                 nom[i] = '_';
@@ -385,16 +370,13 @@ void affichage_saisir_nom(int largeur, int hauteur, char *saisie, int taille_max
 
         if (texte != NULL) {
             i = 0;
-
             while (i < taille_max - 1 && texte[i] != '\0') {
                 saisie[i] = texte[i];
                 i++;
             }
-
             saisie[i] = '\0';
             free(texte);
         }
-
         nettoyer_nom(saisie);
     }
 }
