@@ -34,6 +34,7 @@ int main(void) {
         }
     }
     /* Ferme la fenetre avant de quitter. */
-    MLV_free_window();
+    affichage_fermer(); /* Libere les images chargees en memoire. */
+    MLV_free_window();  /* Ferme la fenetre du jeu. */
     return 0;
 }
