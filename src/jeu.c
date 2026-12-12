@@ -26,8 +26,7 @@ static void initialiser_entites(Entites *e, Position depart, int score_precedent
     bonus_init(e->bonus);
 }
 
-/* Enregistre le score du joueur dans le classement. */
-/* Enregistre le score et le meilleur temps de niveau du joueur. */
+/* Enregistre le score et le meilleur temps du joueur. */
 static void enregistrer_resultats(int largeur, int hauteur, int score, long meilleur_temps_ms) {
     char nom[NOM_MAX];
     char fichier_scores[] = FICHIER_SCORES;
@@ -49,15 +48,12 @@ static void enregistrer_resultats(int largeur, int hauteur, int score, long meil
 
 /* Gere les touches et les actions du menu pause. */
 static void gerer_evenements(Entites *e, Plateau *p, int largeur, int hauteur,
-                             int niveau, long temps_actuel_ms,
-                             long *debut_niveau, int *en_jeu) {
+                             int niveau, long temps_actuel_ms, long *debut_niveau, int *en_jeu) {
     MLV_Event ev;
     MLV_Keyboard_button touche;
     MLV_Button_state etat;
-    int choix_p;
-    int slot;
-    long debut_pause;
-    long duree_pause;
+    int choix_p, slot;
+    long debut_pause, duree_pause;
 
     ev = MLV_get_event(&touche, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &etat);
 
@@ -102,19 +98,17 @@ void jeu_lancer_partie(int largeur, int hauteur, int charger_sauvegarde) {
     Plateau p;
     Entites e;
     Position depart;
-    int en_jeu;
-    int niveau;
-    int slot;
-    int choix_f;
-    long debut_frame;
-    long debut_niveau;
-    long temps_cumule_ms;
-    long temps_actuel_ms;
-    long reste;
+    int en_jeu, niveau, slot, choix_f;
+    int chrono_valide;
+    long debut_frame, debut_niveau;
+    long temps_cumule_ms, temps_actuel_ms, reste;
+    long meilleur_temps_ms, duree_niveau;
 
     en_jeu = 0;
     niveau = 1;
     temps_cumule_ms = 0;
+    meilleur_temps_ms = -1;
+    chrono_valide = !charger_sauvegarde;
 
     /* Initialise le niveau ou charge une sauvegarde. */
     if (!charger_sauvegarde) {
@@ -151,9 +145,7 @@ void jeu_lancer_partie(int largeur, int hauteur, int charger_sauvegarde) {
             explosions_maj(e.explosions);
 
             /* Tue le joueur s'il touche une explosion. */
-            if (explosion_presente(e.explosions,
-                                   e.joueur.ligne,
-                                   e.joueur.colonne)) {
+            if (explosion_presente(e.explosions, e.joueur.ligne, e.joueur.colonne)) {
                 joueur_tuer(&e.joueur);
             }
 
@@ -161,31 +153,38 @@ void jeu_lancer_partie(int largeur, int hauteur, int charger_sauvegarde) {
 
             /* Termine la partie si le joueur perd. */
             if (!e.joueur.vivant) {
-                enregistrer_resultats(largeur, hauteur, e.joueur.score);
+                enregistrer_resultats(largeur, hauteur, e.joueur.score, meilleur_temps_ms);
                 ecran_fin(largeur, hauteur, 0);
                 en_jeu = 0;
 
             /* Passe au niveau suivant si tous les murs sont detruits. */
             } else if (plateau_compter_destructibles(&p) == 0) {
-                score_niveau_termine(&e.joueur.score,
-                                     temps_ecoule_ms(debut_niveau));
+                duree_niveau = temps_ecoule_ms(debut_niveau);
+
+                score_niveau_termine(&e.joueur.score, duree_niveau);
+
+                if (chrono_valide &&
+                    (meilleur_temps_ms < 0 || duree_niveau < meilleur_temps_ms)) {
+                    meilleur_temps_ms = duree_niveau;
+                }
 
                 choix_f = ecran_fin(largeur, hauteur, 1);
 
                 if (choix_f == MENU_FIN_NIVEAU_SUIVANT) {
-                    temps_cumule_ms += temps_ecoule_ms(debut_niveau);
+                    temps_cumule_ms += duree_niveau;
                     niveau++;
 
                     if (niveau_charger(&p, niveau, &depart)) {
                         initialiser_entites(&e, depart, e.joueur.score);
                         debut_niveau = temps_maintenant_ms();
+                        chrono_valide = 1;
                     } else {
                         /* Enregistre le score apres le dernier niveau. */
-                        enregistrer_resultats(largeur, hauteur, e.joueur.score);
+                        enregistrer_resultats(largeur, hauteur, e.joueur.score, meilleur_temps_ms);
                         en_jeu = 0;
                     }
                 } else {
-                    enregistrer_resultats(largeur, hauteur, e.joueur.score);
+                    enregistrer_resultats(largeur, hauteur, e.joueur.score, meilleur_temps_ms);
                     en_jeu = 0;
                 }
             }
