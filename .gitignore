@@ -1,9 +1,11 @@
 *.o
+
 *.exe
 jeu_bomberman
 
-# Sauvegardes des parties
 saves/*.txt
-
-#scores
 scores.txt
+meilleurs_temps.txt
+
+# Fichiers temporaires
+*~
