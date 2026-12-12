@@ -9,6 +9,7 @@ Le projet utilise un Makefile et respecte la norme C89.
 - Compiler : `make`
 - Lancer le jeu : `./jeu_bomberman`
 - Nettoyer les fichiers compilés : `make clean`
+- PS : Le Makefile utilise `-D_POSIX_C_SOURCE=199309L` pour déclarer les fonctions POSIX nécessaires à la gestion du temps, notamment `clock_gettime()` et `nanosleep()`, avec les options de compilation C89.
 
 ## Menus
 
