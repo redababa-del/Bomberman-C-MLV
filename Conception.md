@@ -590,13 +590,3 @@ Astuce : une fonction de debug qui affiche la grille dans la console (déclench�
 | Option POSIX pour `clock_gettime` | §5.3, §10 |
 
 ---
-
-## 13. Questions à savoir expliquer (entrainement soutenance)
-
-- Pourquoi `clock_gettime` demande-t-il une option de compilation ?
-- Pourquoi l'horloge de jeu s'arrête-t-elle pendant la pause, et qu'est-ce que ça simplifie ?
-- Pourquoi un seul appel d'actualisation de fenêtre, et comment les menus le respectent-ils ?
-- Que se passe-t-il si une explosion et un déplacement ont lieu dans la même image ? (l'ordre du §6)
-- Comment sais-tu qu'un niveau généré est viable ?
-- Pourquoi la lecture d'une sauvegarde passe-t-elle par un `Jeu` temporaire ?
-- Comment évites-tu `malloc` ? (tableaux fixes + champ actif) Les variables globales ? (`Jeu` dans `main`, passé par pointeur)
