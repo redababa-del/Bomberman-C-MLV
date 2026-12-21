@@ -1,11 +1,11 @@
 #ifndef MENU_H
 #define MENU_H
 
-#define CHEMIN_IMAGE_MENU        "assets/MENU_PRINCIPALE.png"
-#define CHEMIN_IMAGE_PAUSE       "assets/MENU_PAUSE.png"
-#define CHEMIN_IMAGE_VICTOIRE    "assets/MENU_VICTOIRE.png"
-#define CHEMIN_IMAGE_DEFAITE     "assets/MENU_DEFAITE.png"
-#define CHEMIN_IMAGE_SAUVEGARDES "assets/MENU_SAUVEGARDES.png"
+#define CHEMIN_IMAGE_MENU        "assets/MENU_PRINCIPALE.jpeg"
+#define CHEMIN_IMAGE_PAUSE       "assets/MENU_PAUSE.jpeg"
+#define CHEMIN_IMAGE_VICTOIRE    "assets/MENU_VICTOIRE.jpeg"
+#define CHEMIN_IMAGE_DEFAITE     "assets/MENU_DEFAITE.jpeg"
+#define CHEMIN_IMAGE_SAUVEGARDES "assets/MENU_SAUVEGARDES.jpeg"
 
 #define MENU_ANNULER 0
 
