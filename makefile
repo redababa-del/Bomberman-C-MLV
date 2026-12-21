@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -W -Wall -std=c89 -pedantic -D_POSIX_C_SOURCE=199309L
+CFLAGS = -W -Wall -std=c89 -pedantic -O2 -D_POSIX_C_SOURCE=199309L
 CPPFLAGS = -Iincludes
 LDLIBS = -lMLV
 
@@ -41,7 +41,7 @@ joueur.o: $(SRC)/joueur.c includes/joueur.h includes/types.h includes/plateau.h 
 bombe.o: $(SRC)/bombe.c includes/bombe.h includes/types.h includes/plateau.h includes/temps.h includes/explosion.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-explosion.o: $(SRC)/explosion.c includes/explosion.h includes/types.h includes/plateau.h includes/temps.h includes/bonus.h
+explosion.o: $(SRC)/explosion.c includes/explosion.h includes/types.h includes/plateau.h includes/temps.h includes/bonus.h includes/score.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 bonus.o: $(SRC)/bonus.c includes/bonus.h includes/types.h

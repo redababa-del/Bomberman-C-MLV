@@ -1,14 +1,14 @@
 #include <stdlib.h>
 #include "bonus.h"
 
-/* Met ts les bonus du tableau a l'etat inactif. */
 void bonus_init(Bonus bonus[]) {
     int i;
-    for (i = 0; i < MAX_BONUS; i++)
+
+    for (i = 0; i < MAX_BONUS; i++) {
         bonus[i].actif = 0;
+    }
 }
 
-/* Applique l'effet d'un bonus sur joueur, en respectant les limites. */
 static void appliquer_bonus(Joueur *j, TypeBonus type) {
     if (type == BONUS_BOMBE && j->bombes_max < BOMBES_MAX) {
         j->bombes_max++;
@@ -16,49 +16,62 @@ static void appliquer_bonus(Joueur *j, TypeBonus type) {
         j->portee++;
     } else if (type == BONUS_PATINS) {
         j->vitesse += GAIN_VITESSE_PATINS;
-        if (j->vitesse > VITESSE_MAX)
+        if (j->vitesse > VITESSE_MAX) {
             j->vitesse = VITESSE_MAX;
-    }
-}
-
-/* Tire au sort si un bonus apparait a la position donnee et le cree. */
-void bonus_tirer(Bonus bonus[], int ligne, int colonne) {
-    int i;
-    if (rand() % PROBA_BONUS != 0)
-        return;
-    for (i = 0; i < MAX_BONUS; i++) {
-        if (!bonus[i].actif) {
-            bonus[i].ligne = ligne;
-            bonus[i].colonne = colonne;
-            /* BONUS_BOMBE, BONUS_FLAMME, BONUS_PATINS se suivent dans l'enum */
-            bonus[i].type = (TypeBonus)(BONUS_BOMBE + rand() % 3);
-            bonus[i].actif = 1;
-            return;
         }
     }
 }
 
-/* Renvoie type bonus actif a la position donnee, ou BONUS_AUCUN. */
-TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne) {
-    int i;
-    for (i = 0; i < MAX_BONUS; i++) {
-        if (bonus[i].actif && bonus[i].ligne == ligne
-            && bonus[i].colonne == colonne)
-            return bonus[i].type;
+void bonus_tirer(Bonus bonus[], int ligne, int colonne) {
+    int i, place;
+
+    if (rand() % PROBA_BONUS == 0) {
+        place = 0;
+        i = 0;
+        while (i < MAX_BONUS && !place) {
+            if (!bonus[i].actif) {
+                bonus[i].ligne = ligne;
+                bonus[i].colonne = colonne;
+                bonus[i].type = (TypeBonus)(BONUS_BOMBE + rand() % 3);
+                bonus[i].actif = 1;
+                place = 1;
+            }
+            i++;
+        }
     }
-    return BONUS_AUCUN;
 }
 
-/* Si le joueur est sur un bonus actif, l'applique et le desactive (Renvoie 1 si un bonus a ete ramasse, 0 sinon) */
+TypeBonus bonus_a(const Bonus bonus[], int ligne, int colonne) {
+    int i, trouve;
+    TypeBonus res;
+
+    res = BONUS_AUCUN;
+    trouve = 0;
+    i = 0;
+    while (i < MAX_BONUS && !trouve) {
+        if (bonus[i].actif && bonus[i].ligne == ligne
+            && bonus[i].colonne == colonne) {
+            res = bonus[i].type;
+            trouve = 1;
+        }
+        i++;
+    }
+    return res;
+}
+
 int bonus_ramasser(Entites *e) {
-    int i;
-    for (i = 0; i < MAX_BONUS; i++) {
+    int i, ramasse;
+
+    ramasse = 0;
+    i = 0;
+    while (i < MAX_BONUS && !ramasse) {
         if (e->bonus[i].actif && e->bonus[i].ligne == e->joueur.ligne
             && e->bonus[i].colonne == e->joueur.colonne) {
             appliquer_bonus(&e->joueur, e->bonus[i].type);
             e->bonus[i].actif = 0;
-            return 1;
+            ramasse = 1;
         }
+        i++;
     }
-    return 0;
+    return ramasse;
 }

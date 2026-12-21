@@ -1,53 +1,65 @@
 #include "explosion.h"
 #include "temps.h"
 #include "bonus.h"
+#include "score.h"
 
-/* Ajoute flamme en pos. Renvoie 1 si ajoutee, 0 si plein */
-static int explosion_ajouter(Explosion explosions[], int ligne, int colonne){
-    int i;
-    for (i = 0; i < MAX_EXPLOSIONS; i++) {
+static int explosion_ajouter(Explosion explosions[], int ligne, int colonne) {
+    int i, ajoutee;
+
+    ajoutee = 0;
+    i = 0;
+    while (i < MAX_EXPLOSIONS && !ajoutee) {
         if (!explosions[i].actif) {
             explosions[i].ligne = ligne;
             explosions[i].colonne = colonne;
             explosions[i].instant_debut_ms = temps_maintenant_ms();
             explosions[i].actif = 1;
-            return 1;
+            ajoutee = 1;
         }
+        i++;
     }
-    return 0;
+    return ajoutee;
 }
 
-/* Propage les flammes depuis pos dans la direction (dligne,dcolonne), sur 'portee' cases au max, en s'arretant aux murs */
-static void explosion_propager(Entites *e, Plateau *p, int ligne, int colonne, int portee, int dligne, int dcolonne){
-    int k, l, c;
+static void explosion_propager(Entites *e, Plateau *p, int ligne, int colonne,
+                               int portee, int dligne, int dcolonne) {
+    int k, l, c, stop;
     TypeCase t;
 
-    for (k = 1; k <= portee; k++) {
+    stop = 0;
+    k = 1;
+    while (k <= portee && !stop) {
         l = ligne + k * dligne;
         c = colonne + k * dcolonne;
-        if (l < 0 || l >= p->lignes || c < 0 || c >= p->colonnes)
-            return;
-        t = plateau_get(p, l, c);
-        if (t == MUR_SOLIDE)
-            return;
-        explosion_ajouter(e->explosions, l, c);
-        if (t == MUR_DESTRUCTIBLE) {
-            plateau_set(p, l, c, LIBRE);
-            bonus_tirer(e->bonus, l, c);
-            return;
+        if (!plateau_dans_limites(p, l, c)) {
+            stop = 1;
+        } else {
+            t = plateau_get(p, l, c);
+            if (t == MUR_SOLIDE) {
+                stop = 1;
+            } else {
+                explosion_ajouter(e->explosions, l, c);
+                if (t == MUR_DESTRUCTIBLE) {
+                    plateau_set(p, l, c, LIBRE);
+                    score_mur_detruit(&e->joueur.score);
+                    bonus_tirer(e->bonus, l, c);
+                    stop = 1;
+                }
+            }
         }
+        k++;
     }
 }
 
-/* Met tt les explosions du tableau à l'etat inactif */
-void explosions_init(Explosion explosions[]){
+void explosions_init(Explosion explosions[]) {
     int i;
-    for (i = 0; i < MAX_EXPLOSIONS; i++)
+
+    for (i = 0; i < MAX_EXPLOSIONS; i++) {
         explosions[i].actif = 0;
+    }
 }
 
-/* Cree l'explosion d'une bombe : case centreale + 4 directions */
-void explosion_declencher(Entites *e, Plateau *p, int ligne, int colonne, int portee){
+void explosion_declencher(Entites *e, Plateau *p, int ligne, int colonne, int portee) {
     explosion_ajouter(e->explosions, ligne, colonne);
     explosion_propager(e, p, ligne, colonne, portee, -1, 0);
     explosion_propager(e, p, ligne, colonne, portee, 1, 0);
@@ -55,31 +67,38 @@ void explosion_declencher(Entites *e, Plateau *p, int ligne, int colonne, int po
     explosion_propager(e, p, ligne, colonne, portee, 0, 1);
 }
 
-/* Desactive les explosions dont la duree d'affichage est ecoulee. */
-void explosions_maj(Explosion explosions[]){
+void explosions_maj(Explosion explosions[]) {
     int i;
+
     for (i = 0; i < MAX_EXPLOSIONS; i++) {
-        if (explosions[i].actif && temps_ecoule_ms(explosions[i].instant_debut_ms) >= DUREE_EXPLOSION_MS)
+        if (explosions[i].actif
+            && temps_ecoule_ms(explosions[i].instant_debut_ms) >= DUREE_EXPLOSION_MS) {
             explosions[i].actif = 0;
+        }
     }
 }
 
-/* Renvoie 1 si y a une explosion active a la pos, 0 sinon */
-int explosion_presente(const Explosion explosions[], int ligne, int colonne){
-    int i;
-    for (i = 0; i < MAX_EXPLOSIONS; i++) {
-        if (explosions[i].actif && explosions[i].ligne == ligne && explosions[i].colonne == colonne)
-            return 1;
+int explosion_presente(const Explosion explosions[], int ligne, int colonne) {
+    int i, present;
+
+    present = 0;
+    i = 0;
+    while (i < MAX_EXPLOSIONS && !present) {
+        if (explosions[i].actif && explosions[i].ligne == ligne
+            && explosions[i].colonne == colonne) {
+            present = 1;
+        }
+        i++;
     }
-    return 0;
+    return present;
 }
 
-/* Ajoute 'duree_ms' à l'instant de début de chaque explosion active */
-void explosions_decaler(Explosion explosions[], long duree_ms){
+void explosions_decaler(Explosion explosions[], long duree_ms) {
     int i;
+
     for (i = 0; i < MAX_EXPLOSIONS; i++) {
-        if (explosions[i].actif)
+        if (explosions[i].actif) {
             explosions[i].instant_debut_ms += duree_ms;
+        }
     }
 }
-

@@ -3,23 +3,25 @@
 
 /* Initialise le plateau et renvoie 1 si reussi, 0 si dimensions invalides */
 int plateau_init(Plateau *p, int lignes, int colonnes) {
-    int l, c;
-    
+    int ok, l, c;
+
     p->lignes = 0;
     p->colonnes = 0;
+    ok = 1;
     if (lignes < 3 || colonnes < 3
         || lignes > LIGNES_MAX || colonnes > COLONNES_MAX
         || lignes % 2 == 0 || colonnes % 2 == 0) {
-        return 0;
-    }
-    p->lignes = lignes;
-    p->colonnes = colonnes;
-    for (l = 0; l < lignes; l++) {
-        for (c = 0; c < colonnes; c++) {
-            p->cases[l][c] = LIBRE;
+        ok = 0;
+    } else {
+        p->lignes = lignes;
+        p->colonnes = colonnes;
+        for (l = 0; l < lignes; l++) {
+            for (c = 0; c < colonnes; c++) {
+                p->cases[l][c] = LIBRE;
+            }
         }
     }
-    return 1;
+    return ok;
 }
 
 /* Verifie si une position est dans le plateau et renvoie 1 ou 0 */
@@ -30,10 +32,14 @@ int plateau_dans_limites(const Plateau *p, int l, int c) {
 
 /* Renvoie le contenu d'une case ou MUR_SOLIDE si elle est hors limites. */
 TypeCase plateau_get(const Plateau *p, int l, int c) {
+    TypeCase res;
+
     if (!plateau_dans_limites(p, l, c)) {
-        return MUR_SOLIDE;
+        res = MUR_SOLIDE;
+    } else {
+        res = p->cases[l][c];
     }
-    return p->cases[l][c];
+    return res;
 }
 
 /* Modifie une case si elle est dans les limites du plateau. */
@@ -63,8 +69,8 @@ void plateau_poser_bordure_et_piliers(Plateau *p) {
 /* Compte les murs destructibles et renvoie leur nombre. */
 int plateau_compter_destructibles(Plateau *p) {
     int total, l, c;
-    total = 0;
 
+    total = 0;
     for (l = 0; l < p->lignes; l++) {
         for (c = 0; c < p->colonnes; c++) {
             if (p->cases[l][c] == MUR_DESTRUCTIBLE) {

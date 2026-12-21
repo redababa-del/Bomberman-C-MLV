@@ -10,8 +10,9 @@
 
 int main(void) {
     int largeur, hauteur, quitter_app, choix_m;
-    srand(time(NULL));
-    
+
+    srand((unsigned int)time(NULL));
+
     /* Calcule la taille de la fenetre. */
     largeur = NIVEAU_COLONNES * TAILLE_CASE;
     hauteur = NIVEAU_LIGNES * TAILLE_CASE;
@@ -33,8 +34,9 @@ int main(void) {
             jeu_lancer_partie(largeur, hauteur, 1);
         }
     }
+
     /* Ferme la fenetre avant de quitter. */
-    affichage_fermer(); /* Libere les images chargees en memoire. */
-    MLV_free_window();  /* Ferme la fenetre du jeu. */
+    affichage_fermer();
+    MLV_free_window();
     return 0;
 }
