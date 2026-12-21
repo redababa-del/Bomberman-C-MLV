@@ -58,7 +58,7 @@ int menu_principal(int largeur, int hauteur) {
 
     /* 2. Dessin de l'ecran */
     MLV_clear_window(MLV_COLOR_BLACK);
-    image = MLV_load_image("assets/image_menu.jpg");
+    image = MLV_load_image("assets/MENU_PAUSE.jpeg");
     if (image != NULL) {
         MLV_resize_image(image, largeur, hauteur);
         MLV_draw_image(image, 0, 0);
@@ -107,7 +107,7 @@ int menu_pause(int largeur, int hauteur) {
 
     /* 2. Dessin de l'ecran */
     MLV_clear_window(MLV_COLOR_BLACK);
-    image = MLV_load_image("assets/image_pause.jpg");
+    image = MLV_load_image("assets/MENU_PAUSE.jpeg");
     if (image != NULL) {
         MLV_resize_image(image, largeur, hauteur);
         MLV_draw_image(image, 0, 0);
@@ -156,7 +156,7 @@ int ecran_fin(int largeur, int hauteur, int gagne) {
     if (gagne != 0) {
         y1 = (hauteur / 2) + 20;
         y2 = y1 + 70;
-        image = MLV_load_image("assets/image_victoire.jpg");
+        image = MLV_load_image("assets/MENU_VICTOIRE.jpeg");
         if (image != NULL) {
             MLV_resize_image(image, largeur, hauteur);
             MLV_draw_image(image, 0, 0);
@@ -170,7 +170,7 @@ int ecran_fin(int largeur, int hauteur, int gagne) {
         MLV_actualise_window();
     } else {
         y1 = (hauteur - 50) / 2;
-        image = MLV_load_image("assets/image_defaite.jpg");
+        image = MLV_load_image("assets/MENU_DEFAITE.jpeg");
         if (image != NULL) {
             MLV_resize_image(image, largeur, hauteur);
             MLV_draw_image(image, 0, 0);
@@ -220,7 +220,7 @@ int choix_slot(int largeur, int hauteur) {
 
     /* 2. Dessin de l'ecran */
     MLV_clear_window(MLV_COLOR_BLACK);
-    image = MLV_load_image("assets/image_sauvegardes.jpg");
+    image = MLV_load_image("assets/MENU_SAUVEGARDES.jpeg");
     if (image != NULL) {
         MLV_resize_image(image, largeur, hauteur);
         MLV_draw_image(image, 0, 0);
