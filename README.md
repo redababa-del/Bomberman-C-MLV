@@ -1,113 +1,46 @@
-# Bomberman
+# Bomberman — C / MLV
 
-Jeu Bomberman développé en C avec la bibliothèque graphique MLV, dans le cadre du projet de programmation impérative en L2 Informatique.
+Jeu Bomberman développé en **C (C89)** avec **MLV** (projet de programmation impérative, L2 Informatique).
 
-## Compilation et exécution
+## Compilation
 
-Le projet utilise un Makefile et respecte la norme C89.
+    make clean && make
+    ./jeu_bomberman
 
-- Compiler : `make`
-- Lancer le jeu : `./jeu_bomberman`
-- Nettoyer les fichiers compilés : `make clean`
-- PS : Le Makefile utilise `-D_POSIX_C_SOURCE=199309L` pour déclarer les fonctions POSIX nécessaires à la gestion du temps, notamment `clock_gettime()` et `nanosleep()`, avec les options de compilation C89.
+- `make clean` nettoie les fichiers compilés.
+- `Makefile` avec `-D_POSIX_C_SOURCE=199309L` pour `clock_gettime()` et `nanosleep()`.
 
-## Menus
+## Contrôles
 
-Le menu principal propose :
-- Nouvelle partie.
-- Charger une sauvegarde.
-- Consulter les meilleurs scores.
-- Quitter le jeu.
+- **Flèches / ZQSD** : déplacer le joueur (collisions sur les 4 coins)
+- **Espace** : poser une bombe
+- **Échap** : pause
 
-Pendant une partie, le joueur peut mettre le jeu en pause et reprendre ou quitter la partie.
+## Fonctionnalités
 
-## Comment jouer
+- **Menus** : nouvelle partie, charger, meilleurs scores, pause, écrans de fin, quitter.
+- **Niveaux (11×13)** : niveau 1 fixe, suivants aléatoires ; objectif : casser tous les murs destructibles.
+- **Bombes** : explosion après 2 s, flammes 0,5 s sur 4 directions (bloquées par les murs solides, pas de réaction en chaîne).
+- **Bonus** (1/3 par mur cassé) : bombe (max 8), portée (max 10), vitesse (max 20).
+- **Classements** : top 10 dans `scores.txt` (100/niveau, 10/mur, 20/bonus, 5/s sous 120 s) et records dans `meilleurs_temps.txt` (`nom temps_ms`).
+- **Sauvegardes** : 4 slots texte vérifiés au chargement (niveau, score, temps, grille, joueur, bombes, bonus).
+- **Pause** : fige le chrono, les bombes et les flammes.
 
-### Contrôles et déplacements
+## Structure du projet
 
-- Flèches directionnelles ou ZQSD : déplacer le joueur.
-- Espace : poser une bombe.
-- Échap : ouvrir le menu pause.
+    .
+    ├── assets/               # Sprites, fonds et ressources graphiques
+    ├── include/              # Fichiers d'en-tête (.h)
+    ├── src/
+    │   ├── main.c            # Point d'entrée et boucle de jeu
+    │   ├── menu.c            # Menus, boutons et gestion des clics
+    │   └── affichage.c       # HUD, saisie du nom et écrans des scores
+    ├── scores.txt            # Top 10 des scores
+    ├── meilleurs_temps.txt   # Meilleurs temps (nom temps_ms)
+    ├── Makefile              # Compilation C89 + flags POSIX
+    └── README.md
 
-Le déplacement est continu. La vitesse dépend des bonus récupérés.
+## Sources & références
 
-Les murs et les bombes bloquent les déplacements. Les collisions sont vérifiées aux quatre coins du joueur.
-
-## Niveaux
-
-Les niveaux sont construits sur une grille de 11 lignes et 13 colonnes.
-
-- Le premier niveau est prédéfini.
-- Les niveaux suivants sont générés aléatoirement.
-- Le joueur doit détruire tous les murs destructibles pour terminer un niveau.
-
-## Bombes et explosions
-
-Les bombes explosent après 2 secondes et se propagent dans les quatre directions selon leur portée.
-
-- Les murs solides arrêtent les explosions.
-- Les murs destructibles sont détruits.
-- Les flammes disparaissent après 0,5 seconde.
-- Le joueur perd la partie s'il touche une explosion.
-- Les explosions ne déclenchent pas les autres bombes.
-
-## Bonus
-
-La destruction d'un mur destructible donne une chance sur trois de faire apparaître un bonus aléatoire.
-
-Trois types de bonus sont disponibles :
-
-- Bombe supplémentaire : augmente le nombre de bombes posables.
-- Portée supplémentaire : augmente la portée des explosions.
-- Patins : augmentent la vitesse du joueur.
-
-Les limites sont de 8 bombes, 10 cases de portée et une vitesse maximale de 20.
-
-## Fin de partie
-
-Un niveau est terminé lorsque tous les murs destructibles ont été détruits.
-
-Le joueur passe alors au niveau suivant. La partie se termine lorsque le joueur est touché par une explosion.
-
-## Calcul du score
-
-Le score est calculé selon les actions du joueur :
-
-- 100 points par niveau terminé.
-- 10 points par mur destructible détruit.
-- 20 points par bonus ramassé.
-- 5 points par seconde gagnée sous la référence de 120 secondes.
-
-Les 10 meilleurs scores sont enregistrés dans le fichier `scores.txt`.
-
-## Meilleurs temps
-
-Le jeu conserve le temps du niveau le plus rapide terminé pendant une partie.
-
-Les résultats sont enregistrés dans `meilleurs_temps.txt`.
-
-Chaque ligne contient le nom du joueur suivi du temps en millisecondes : `nom temps_ms`
-
-## Gestion du temps
-
-Le temps sert à gérer les explosions, les déplacements, le score et les meilleurs temps.
-
-Lors d'une pause, le temps de jeu et les délais des bombes et des explosions sont suspendus.
-
-## Sauvegardes
-
-Le jeu propose 4 emplacements de sauvegarde. Chaque sauvegarde est enregistrée dans un fichier texte indépendant.
-
-Les données sont enregistrées dans l'ordre suivant :
-`niveau | score | temps` `dim plateau` `pos J | portee | nb_bombes` `cont plateau` `bombes_actives | l, c | temps_exp | portee` `nb_bonus_pres | l, c | type`
-
-1. Numéro du niveau, score et temps de jeu écoulé.
-2. Dimensions du plateau.
-3. Position du joueur, portée et nombre maximal de bombes.
-4. Contenu du plateau, une ligne par rangée (`#` : mur solide, `+` : mur destructible, `.` : case libre).
-5. Nombre de bombes actives.
-6. Pour chaque bombe : ligne, colonne, temps restant avant explosion et portée.
-7. Nombre de bonus présents.
-8. Pour chaque bonus : ligne, colonne et type.
-
-Le jeu vérifie les données au chargement afin de refuser les sauvegardes invalides.
+- Documentation officielle de la bibliothèque **MLV** (Université Gustave Eiffel)
+- Spécification POSIX (`clock_gettime`, `nanosleep`, `_POSIX_C_SOURCE`)
