@@ -2,6 +2,7 @@
 #include <string.h>
 #include "score.h"
 
+
 /* Calcul du score */
 
 int score_points_rapidite(long duree_ms) {

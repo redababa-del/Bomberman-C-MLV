@@ -7,6 +7,7 @@
 #define PROBA_PAR_NIVEAU    5
 #define MURS_DESTR_MIN      3
 
+
 /* Remplit le niveau 1 fixe et definit la position de depart du joueur. */
 static int remplir_niveau_fixe(Plateau *p, Position *depart) {
     char *grille_fixe[NIVEAU_LIGNES] = {

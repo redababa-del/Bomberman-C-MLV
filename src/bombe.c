@@ -86,8 +86,7 @@ void bombes_maj(Entites *e, Plateau *p) {
         if (e->bombes[i].actif
             && temps_ecoule_ms(e->bombes[i].instant_pose_ms) >= DELAI_BOMBE_MS) {
             e->bombes[i].actif = 0;
-            explosion_declencher(e, p, e->bombes[i].ligne,
-                                 e->bombes[i].colonne, e->bombes[i].portee);
+            explosion_declencher(e, p, e->bombes[i].ligne, e->bombes[i].colonne, e->bombes[i].portee);
         }
     }
 }

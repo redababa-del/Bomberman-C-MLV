@@ -15,6 +15,7 @@
 #include "sauvegarde.h"
 #include "affichage.h"
 
+
 /* Initialise toutes les entites du niveau. */
 static void initialiser_entites(Entites *e, Position depart, int score_precedent) {
     joueur_init(&e->joueur, depart.ligne, depart.colonne);

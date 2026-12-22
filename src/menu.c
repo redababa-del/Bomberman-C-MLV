@@ -1,31 +1,14 @@
 #include <MLV/MLV_all.h>
 #include "menu.h"
-
-#define CHEMIN_MENU_PRINCIPAL   "assets/MENU_PRINCIPALE.jpeg"
-#define CHEMIN_MENU_PAUSE       "assets/MENU_PAUSE.jpeg"
-#define CHEMIN_MENU_VICTOIRE    "assets/MENU_VICTOIRE.jpeg"
-#define CHEMIN_MENU_DEFAITE     "assets/MENU_DEFAITE.jpeg"
-#define CHEMIN_MENU_SAUVEGARDES "assets/MENU_SAUVEGARDES.jpeg"
+#include "affichage.h"
 
 #define BOUTON_LARGEUR 300
 #define BOUTON_HAUTEUR 70
 #define BOUTON_ECART   20
 #define BOUTON_PAS     (BOUTON_HAUTEUR + BOUTON_ECART)
 
-static void dessiner_fond(const char *chemin, int largeur, int hauteur) {
-    MLV_Image *image;
 
-    MLV_clear_window(MLV_COLOR_BLACK);
-    image = MLV_load_image(chemin);
-    if (image != NULL) {
-        MLV_resize_image(image, largeur, hauteur);
-        MLV_draw_image(image, 0, 0);
-        MLV_free_image(image);
-    } else {
-        MLV_clear_window(MLV_COLOR_DARK_GRAY);
-    }
-}
-
+/* Dessine un bouton rectangle avec son texte */
 static void dessiner_bouton(int x, int y, int largeur, int hauteur, const char *texte) {
     int largeur_txt, hauteur_txt, pos_x, pos_y;
 
@@ -39,12 +22,11 @@ static void dessiner_bouton(int x, int y, int largeur, int hauteur, const char *
     MLV_draw_text(pos_x, pos_y, texte, MLV_COLOR_GOLD);
 }
 
-static int clic_dans_bouton(int clic_x, int clic_y, int x, int y, int largeur,
-                            int hauteur) {
+/* Teste si les coordonnees d'un clic se trouvent dans un bouton */
+static int clic_dans_bouton(int clic_x, int clic_y, int x, int y, int largeur, int hauteur) {
     int res;
 
-    if (clic_x >= x && clic_x <= x + largeur
-        && clic_y >= y && clic_y <= y + hauteur) {
+    if (clic_x >= x && clic_x <= x + largeur && clic_y >= y && clic_y <= y + hauteur) {
         res = 1;
     } else {
         res = 0;
@@ -52,6 +34,7 @@ static int clic_dans_bouton(int clic_x, int clic_y, int x, int y, int largeur,
     return res;
 }
 
+/* Affiche le menu principal et retourne l'option choisie */
 int menu_principal(int largeur, int hauteur) {
     int choix, clic_x, clic_y, bouton_x, y1, y2, y3, y4;
     int hauteur_bloc;
@@ -63,7 +46,7 @@ int menu_principal(int largeur, int hauteur) {
     y3 = y2 + BOUTON_PAS;
     y4 = y3 + BOUTON_PAS;
 
-    dessiner_fond(CHEMIN_MENU_PRINCIPAL, largeur, hauteur);
+    dessiner_fond(&g_assets.img_menu_principale, CHEMIN_IMG_MENU_PRINCIPALE, largeur, hauteur);
     dessiner_bouton(bouton_x, y1, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Nouvelle partie");
     dessiner_bouton(bouton_x, y2, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Charger partie");
     dessiner_bouton(bouton_x, y3, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Meilleurs scores");
@@ -86,6 +69,7 @@ int menu_principal(int largeur, int hauteur) {
     return choix;
 }
 
+/* Affiche le menu de pause et retourne l'action selectionnee. */
 int menu_pause(int largeur, int hauteur) {
     int choix, clic_x, clic_y, bouton_x, y1, y2, y3;
     int hauteur_bloc;
@@ -96,7 +80,7 @@ int menu_pause(int largeur, int hauteur) {
     y2 = y1 + BOUTON_PAS;
     y3 = y2 + BOUTON_PAS;
 
-    dessiner_fond(CHEMIN_MENU_PAUSE, largeur, hauteur);
+    dessiner_fond(&g_assets.img_menu_pause, CHEMIN_IMG_MENU_PAUSE, largeur, hauteur);
     dessiner_bouton(bouton_x, y1, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Reprendre");
     dessiner_bouton(bouton_x, y2, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Sauvegarder");
     dessiner_bouton(bouton_x, y3, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Menu principal");
@@ -116,6 +100,7 @@ int menu_pause(int largeur, int hauteur) {
     return choix;
 }
 
+/* Affiche l'ecran de victoire ou de defaite selon gagne. */
 int ecran_fin(int largeur, int hauteur, int gagne) {
     int choix, clic_x, clic_y, bouton_x, y1, y2;
 
@@ -125,12 +110,12 @@ int ecran_fin(int largeur, int hauteur, int gagne) {
     if (gagne != 0) {
         y1 = (hauteur / 2) + 20;
         y2 = y1 + BOUTON_PAS;
-        dessiner_fond(CHEMIN_MENU_VICTOIRE, largeur, hauteur);
+        dessiner_fond(&g_assets.img_menu_victoire, CHEMIN_IMG_MENU_VICTOIRE, largeur, hauteur);
         dessiner_bouton(bouton_x, y1, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Niveau suivant");
         dessiner_bouton(bouton_x, y2, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Menu principal");
     } else {
         y1 = (hauteur - BOUTON_HAUTEUR) / 2;
-        dessiner_fond(CHEMIN_MENU_DEFAITE, largeur, hauteur);
+        dessiner_fond(&g_assets.img_menu_defaite, CHEMIN_IMG_MENU_DEFAITE, largeur, hauteur);
         dessiner_bouton(bouton_x, y1, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Menu principal");
     }
     MLV_actualise_window();
@@ -153,6 +138,7 @@ int ecran_fin(int largeur, int hauteur, int gagne) {
     return choix;
 }
 
+/* Permet de choisir un emplacement de sauvegarde (1..4) ou d'annuler. */
 int choix_slot(int largeur, int hauteur) {
     int choix, clic_x, clic_y, bouton_x, y1, y2, y3, y4, y5;
     int hauteur_bloc;
@@ -165,7 +151,7 @@ int choix_slot(int largeur, int hauteur) {
     y4 = y3 + BOUTON_PAS;
     y5 = y4 + BOUTON_PAS;
 
-    dessiner_fond(CHEMIN_MENU_SAUVEGARDES, largeur, hauteur);
+    dessiner_fond(&g_assets.img_menu_sauvegardes, CHEMIN_IMG_MENU_SAUVEGARDES, largeur, hauteur);
     dessiner_bouton(bouton_x, y1, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Emplacement 1");
     dessiner_bouton(bouton_x, y2, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Emplacement 2");
     dessiner_bouton(bouton_x, y3, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Emplacement 3");
@@ -191,6 +177,7 @@ int choix_slot(int largeur, int hauteur) {
     return choix;
 }
 
+/* Demande confirmation avant d'ecraser une sauvegarde existante. */
 int confirmer_ecrasement(int largeur, int hauteur) {
     int choix, clic_x, clic_y, bouton_x, y_oui, y_non;
 
@@ -199,10 +186,7 @@ int confirmer_ecrasement(int largeur, int hauteur) {
     y_non = y_oui + BOUTON_PAS;
 
     MLV_clear_window(MLV_COLOR_DARK_GRAY);
-    MLV_draw_text(largeur / 2 - 175, hauteur / 2 - 50,
-                  "Une sauvegarde existe deja. L'ecraser ?",
-                  MLV_COLOR_GOLD);
-
+    MLV_draw_text(largeur / 2 - 175, hauteur / 2 - 50, "Une sauvegarde existe deja. L'ecraser ?", MLV_COLOR_GOLD);
     dessiner_bouton(bouton_x, y_oui, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Oui");
     dessiner_bouton(bouton_x, y_non, BOUTON_LARGEUR, BOUTON_HAUTEUR, "Non");
     MLV_actualise_window();

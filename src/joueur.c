@@ -26,8 +26,7 @@ static int hitbox_touche_case(double x, double y, int l, int c) {
     l_min = (int)((y - DEMI_JOUEUR) / TAILLE_CASE);
     l_max = (int)((y + DEMI_JOUEUR) / TAILLE_CASE);
 
-    return (l >= l_min && l <= l_max &&
-            c >= c_min && c <= c_max);
+    return (l >= l_min && l <= l_max && c >= c_min && c <= c_max);
 }
 
 /* Renvoie 1 si la case bloque le deplacement, 0 sinon */
