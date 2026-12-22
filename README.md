@@ -30,7 +30,7 @@ Jeu Bomberman développé en **C (C89)** avec **MLV** (projet de programmation i
 
     .
     ├── assets/               # Sprites, fonds et ressources graphiques
-    ├── include/              # Fichiers d'en-tête (.h)
+    ├── inc/                  # Fichiers d'en-tête (.h)
     ├── src/
     │   ├── main.c            # Point d'entrée et boucle de jeu
     │   ├── menu.c            # Menus, boutons et gestion des clics
